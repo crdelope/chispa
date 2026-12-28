@@ -118,3 +118,20 @@ git push
 
 **Problemas y cómo los resolví:**
 - En la consola salió «Multiple instances of Three.js being imported»: Three.js se cargaba dos veces porque Vite tenía guardada una copia vieja de las librerías de cuando solo usaba `three`. Lo arreglé parando Vite y arrancándolo con `npm run dev -- --force`, y recargando el navegador con Ctrl + F5.
+
+## Paso 5 · El bucle a paso fijo (29 dic 2026)
+
+**Qué hice:** con el Prompt 4, OpenCode creó `src/nucleo/bucle.ts` con el bucle del juego, `src/nucleo/fps.ts` con un contador de fps y cambió `src/main.ts` para usarlos. Lo probé con `npm run dev`: el cubo gira a velocidad constante y arriba a la izquierda sale «60 fps».
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "Bucle a paso fijo de 1/60 s y contador de fps (sesión 1, paso 5)"
+git push
+```
+
+**Qué aprendí:** cada ordenador dibuja un número distinto de fotogramas por segundo; si el cubo girara un poco en cada fotograma, en un ordenador rápido giraría más deprisa que en uno lento. Por eso el bucle separa la lógica del dibujo: la lógica avanza siempre en pasos iguales de 1/60 s (con un acumulador de tiempo que guarda lo que ha pasado y hace un paso por cada 1/60 s acumulado) y el dibujo pinta lo que hay cuando puede. Así el juego va igual en todos los ordenadores. El acumulador tiene un tope de 0,25 s para que, al volver de otra pestaña, no se hagan cientos de pasos de golpe. El contador de fps mide la parte del dibujo.
+
+**Problemas y cómo los resolví:**
+- En la consola salió un error 404 de `favicon.ico`: es el icono de la pestaña, que el navegador busca solo. No afecta al juego.

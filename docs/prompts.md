@@ -102,3 +102,28 @@ Texto redactado con ayuda de Claude
 **Lo que revisé en el diff:** que el cubo y el sol tuvieran `castShadow`, que el suelo tuviera `receiveShadow`, que hubiera OrbitControls y el ajuste de `resize`, y que se quitara el `console.log`. Acepté con «Allow once».
 **Resultado:** bien. Se ve el cubo girando sobre la rejilla, con sombra, y la cámara se mueve con el ratón. En la consola salió «Multiple instances of Three.js being imported»: era la caché de Vite y se arregló arrancando con `npm run dev -- --force`.
 **Commit:** La escena: suelo con rejilla, cubo con sombra, luces y cámara con ratón (sesión 1, paso 4).
+
+### Prompt 4 · El bucle a paso fijo y el contador de fps (sesión 1, paso 5) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/main.ts y @src/mundo/escena.ts.
+>Crea src/nucleo/bucle.ts con el bucle del juego:
+>- La lógica avanza siempre en pasos fijos de 1/60 s, con un acumulador de tiempo y requestAnimationFrame. El dibujo va aparte y se hace una vez por fotograma.
+>- Si un fotograma tarda mucho (por ejemplo, al volver de otra pestaña), limita el tiempo acumulado para que no se ejecuten cientos de pasos de golpe.
+>- Explica en un comentario al principio del fichero por qué se hace así y por qué se descarta multiplicarlo todo por el dt de cada fotograma.
+>Crea src/nucleo/fps.ts con un contador de fps en una esquina de la pantalla (HTML encima del lienzo) que mida los fotogramas dibujados por segundo.
+>En src/main.ts cambia renderer.setAnimationLoop por el bucle nuevo: el giro del cubo va en la lógica (una velocidad en radianes por segundo multiplicada por el paso fijo) y controles.update() y renderer.render() van en la parte de dibujar.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a escribir en cada fichero.
+
+**Orden para ejecutarlo (en build):**
+>Hazlo.
+
+**Qué hizo:** creó `src/nucleo/bucle.ts` (lógica a paso fijo de 1/60 s con acumulador, límite de 0,25 s y comentario explicando el porqué), `src/nucleo/fps.ts` (contador de fps en una esquina) y cambió `src/main.ts` para usar el bucle en lugar de `setAnimationLoop`.
+**Lo que revisé en el diff:** que hubiera `PASO_FIJO = 1 / 60`, el `while` que resta el paso del acumulador, el límite de 0,25 s, el comentario del porqué, y que el giro del cubo usara una velocidad por segundo multiplicada por el paso. Acepté con «Allow once».
+**Resultado:** bien. El cubo gira a velocidad constante y el contador marca 60 fps.
+**Commit:** Bucle a paso fijo de 1/60 s y contador de fps (sesión 1, paso 5)
