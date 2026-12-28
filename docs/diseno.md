@@ -34,4 +34,29 @@ La cadena de 4 pasos:
 - **Ratón**: Se usa para girar la cámara.
 
 ## Filtro de alcance
-Las tres listas: mínimo jugable(sesión 4), versión 1.0 (sesión 8) y fuera.
+
+### Mínimo jugable (sesión 4)
+
+- Un robot que corre, salta y embiste por la azotea.
+- La chispa que se coge y da batería, que se pueda ganar.
+- Rivales del ordenador para poder probarlo tú solo.
+
+### Versión 1.0 (sesión 8)
+ 
+- Salas en red.
+- Un anfitrión que hace cumplir las reglas.
+- Los demás robots se vean moverse fluidos.
+- Reconexión si se corta la red.
+- Ranking guardado.
+- Menú.
+- Marcador.
+- Sonido.
+- Jugar desde el móvil y con mando.
+
+### Fuera
+
+- Más de un escenario.
+- Chat.
+- Personalizar el robot más allá del color.
+- Espectadores.
+- Un servidor propio que arbitre.
