@@ -73,3 +73,32 @@ Texto redactado con ayuda de Claude
 **Lo que revisé en el diff:** que estuvieran los cuatro apartados, las carpetas y las normas, y el título nuevo. Acepté con «Allow once».
 **Resultado:** bien. A la propuesta le faltaba el nombre del proyecto y se lo pedí al pasar a build.
 **Commit:** Añade AGENTS.md y el Prompt 2 (sesión 1, paso 3).
+
+### Prompt 3 · La escena: suelo, cubo con sombra y cámara con ratón (sesión 1, paso 4) (28 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md y @src/main.ts.
+>Crea src/mundo/escena.ts con una función crearEscena(contenedor: HTMLElement) que monte la escena mínima de Three.js y devuelva lo necesario para dibujar (renderer, escena, cámara, controles y el cubo):
+>- Renderer con sombras activadas, que ocupe toda la ventana y se meta en el contenedor #app.
+>- Cámara en perspectiva que mire al centro desde arriba y en diagonal.
+>- Luz de relleno (HemisphereLight) y un sol (DirectionalLight) que proyecte sombras.
+>- Un suelo que reciba sombras, con una rejilla encima (GridHelper).
+>- Un cubo que proyecte sombra.
+>- OrbitControls para girar la cámara con el ratón.
+>- Que al cambiar el tamaño de la ventana la imagen no se deforme.
+>En src/main.ts usa crearEscena y, de momento, haz girar el cubo con renderer.setAnimationLoop. El bucle a paso fijo lo haremos en el paso 5, en src/nucleo/bucle.ts.
+>Si hace falta, añade en index.html un estilo para quitar los márgenes y que el lienzo ocupe toda la ventana.
+>Quita el console.log de la escena. Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a escribir en cada fichero.
+
+**Orden para ejecutarlo (en build):**
+>Hazlo.
+
+**Qué hizo:** creó `src/mundo/escena.ts` con la función `crearEscena` (renderer con sombras, cámara en perspectiva, luz de relleno, sol con sombras, suelo, rejilla, cubo, OrbitControls y ajuste al cambiar el tamaño de la ventana), cambió `src/main.ts` para usarla y hacer girar el cubo, y añadió en `index.html` un estilo para que el lienzo ocupe toda la ventana. Comprobó con `npm run build` que compila.
+**Lo que revisé en el diff:** que el cubo y el sol tuvieran `castShadow`, que el suelo tuviera `receiveShadow`, que hubiera OrbitControls y el ajuste de `resize`, y que se quitara el `console.log`. Acepté con «Allow once».
+**Resultado:** bien. Se ve el cubo girando sobre la rejilla, con sombra, y la cámara se mueve con el ratón. En la consola salió «Multiple instances of Three.js being imported»: era la caché de Vite y se arregló arrancando con `npm run dev -- --force`.
+**Commit:** La escena: suelo con rejilla, cubo con sombra, luces y cámara con ratón (sesión 1, paso 4).

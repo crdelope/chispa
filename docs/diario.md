@@ -99,3 +99,22 @@ git push
 
 **Problemas y cómo los resolví:**
 - A la propuesta le faltaba decir de qué proyecto era (el título era solo «AGENTS.md»): se lo pedí al pasar a build.
+
+## Paso 4 · La escena (28 dic 2026)
+
+**Qué hice:** escribí el Prompt 3 en `prompts.md` y, en una sesión nueva de OpenCode (`/new`, para que leyera el `AGENTS.md`), le pedí que lo ejecutara. En plan me explicó qué haría y en build creó `src/mundo/escena.ts` con la función `crearEscena`, cambió `src/main.ts` para usarla y añadió en `index.html` un estilo para que el lienzo ocupe toda la ventana. Lo probé con `npm run dev`: se ve un cubo azul que gira sobre un suelo con rejilla, con su sombra, y la cámara se mueve con el ratón.
+
+**Órdenes:**
+```powershell
+npm run dev
+npm run dev -- --force
+git status
+git add index.html src
+git commit -m "La escena: suelo con rejilla, cubo con sombra, luces y cámara con ratón (sesión 1, paso 4)"
+git push
+```
+
+**Qué aprendí:** cualquier escena de Three.js necesita cuatro piezas para verse: el renderer, que dibuja la escena en el lienzo; la cámara en perspectiva, que dice desde dónde se mira; la luz de relleno, para que nada quede negro; y el sol, que da volumen y sombras. Todo objeto visible es una malla (`Mesh`), que junta una forma (la geometría, como `BoxGeometry`) y un material (de qué está hecho y de qué color). Para que haya sombras hacen falta tres cosas: activarlas en el renderer, que la luz y el cubo las proyecten (`castShadow`) y que el suelo las reciba (`receiveShadow`). La posición de cada objeto son tres números (x, y, z), y en Three.js la altura es la y: por eso el cubo, que mide 1 m, se sube 0,5 m para que quede apoyado en el suelo.
+
+**Problemas y cómo los resolví:**
+- En la consola salió «Multiple instances of Three.js being imported»: Three.js se cargaba dos veces porque Vite tenía guardada una copia vieja de las librerías de cuando solo usaba `three`. Lo arreglé parando Vite y arrancándolo con `npm run dev -- --force`, y recargando el navegador con Ctrl + F5.
