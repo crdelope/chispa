@@ -9,16 +9,29 @@ Una azotea flotante, tarima central, dos terrazas con rampa, torre con ascensor,
 
 ## El bucle del juego
 La cadena de 4 pasos: 
-1. **Persigues** Empiezas sin la chispa así que debes ir a por ella. 
-2. **embistes** Para poder quitar la chispa a tú oponente.
-3. **Llevas la chispa y huyes** Cuando coges la chispa tienes que evitar que te la quiten, para cargar tu batería.
-4. **Te la quitan** vuelves a empezar.
+1. **Persigues**: Empiezas sin la chispa así que debes ir a por ella. 
+2. **Embistes**: Para poder quitar la chispa a tu oponente.
+3. **Llevas la chispa y huyes**: Cuando coges la chispa tienes que evitar que te la quiten, para cargar tu batería.
+4. **Te la quitan**: vuelves al paso 1.
 
 ## Las reglas
-Bateria, tienes que cargarla para ganar, embestida es lo que haces para quitar la chispa a otro, robo, de eso se trata el juego, para ganar hay que robar la chispa, inmunidad 1,4s cuando robas la chispa recibes una inmunidad de 1,4s, turbos mejoras momentaneas que aparecen por el tablero para ir más rápido, muelles para saltar más alto y alcanzar tarimas más altas, caídas en el borde de las plataformas te puedes caer , cuenta atrás para empezar a correr a por la chispa, marcador el tanto por cien de tú batería y pantalla final donde ganas la partida.
+- **Batería**: tienes que cargarla para ganar.
+- **Embestida**: es lo que haces para quitar la chispa a otro, embiste al que lleva la chispa para quitársela y que pase a ser tuya.
+- **Robo**: de eso se trata el juego, para ganar hay que robar la chispa.
+- **Inmunidad**: Cuando robas la chispa nadie te puede tocar en 1,4s.
+- **Turbos**: Mejoras momentáneas que aparecen por la azotea para ir más rápido. 
+- **Muelles**: Para saltar más alto y alcanzar las terrazas o la torre que son las más altas.
+- **Caídas**: en el borde de las plataformas te puedes caer.
+- **Cuenta atrás**: para empezar a correr a por la chispa.
+- **Marcador**: el tanto por cien de tu batería.
+- **Pantalla final**: Muestra quién ha ganado cuando la batería está al 100%.
 
 ## Los controles
-W (adelante) A (izquierda) S (atrás) D (derecha) o flechas, barra espaciadora (salto), mayúsculas (embestir) o ratón (para girar la cámara).
+- **WASD**: W (adelante) A (izquierda) S (atrás) D (derecha).
+- **flechas**: Mueven en las mismas direcciones que WASD.
+- **barra espaciadora**: Salto.
+- **Mayúsculas**: Embestir.
+- **Ratón**: Se usa para girar la cámara.
 
 ## Filtro de alcance
 Las tres listas: mínimo jugable(sesión 4), versión 1.0 (sesión 8) y fuera.
