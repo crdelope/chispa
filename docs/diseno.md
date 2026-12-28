@@ -30,7 +30,7 @@ La cadena de 4 pasos:
 - **WASD**: W (adelante) A (izquierda) S (atrás) D (derecha).
 - **flechas**: Mueven en las mismas direcciones que WASD.
 - **barra espaciadora**: Salto.
-- **Mayúsculas**: Embestir.
+- **Mayúsculas o click**: Embestir.
 - **Ratón**: Se usa para girar la cámara.
 
 ## Filtro de alcance
