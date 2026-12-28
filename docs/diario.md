@@ -82,3 +82,20 @@ git push
 - En el plan faltaba `@types/three`: se lo pedí al agente en un segundo mensaje antes de pasar a build.
 - En un permiso estaba marcado «Allow always» por defecto: lo cambié a «Allow once» con la flecha del teclado.
 - Con Vite en marcha, la ventana de PowerShell no me dejaba escribir órdenes: lo que escribía le llegaba a Vite. Lo paré con `q` + Intro (o Ctrl + C) y volvió a salir `PS C:\Users\crdel\chispa>`.
+
+## Paso 3 · Instrucciones para el agente: AGENTS.md (28 dic 2026)
+
+**Qué hice:** escribí el Prompt 2 en `prompts.md` y le pedí a OpenCode que lo leyera y lo ejecutara. En plan me propuso el `AGENTS.md`; le pedí que añadiera el nombre del proyecto en el título y, en build, lo creó en la raíz del proyecto con cuatro apartados: stack, organización de carpetas, órdenes y normas.
+
+**Órdenes:**
+```powershell
+opencode
+git add AGENTS.md docs/prompts.md
+git commit -m "Añade AGENTS.md y el Prompt 2 (sesión 1, paso 3)"
+git push
+```
+
+**Qué aprendí:** el modelo no recuerda nada de una sesión a otra, así que `AGENTS.md` es su memoria del proyecto: OpenCode lo lee solo al empezar cada sesión y así sabe qué juego es, con qué está hecho, dónde va cada cosa y qué no puede tocar. Por eso, después de crearlo, hay que abrir una sesión nueva (`/new` o volver a abrir OpenCode) para que lo lea. También aprendí a escribir primero el prompt en `prompts.md` y decirle al agente «lee el Prompt 2 y haz solo lo que dice»: así lo que lee el agente es exactamente lo que tengo apuntado.
+
+**Problemas y cómo los resolví:**
+- A la propuesta le faltaba decir de qué proyecto era (el título era solo «AGENTS.md»): se lo pedí al pasar a build.
