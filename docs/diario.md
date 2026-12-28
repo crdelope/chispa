@@ -61,3 +61,24 @@ git push
 **Qué aprendí:** el `opencode.json` del proyecto dice qué puede hacer el agente solo (`allow`), qué tiene que preguntarme antes (`ask`) y qué tiene prohibido (`deny`). `npm run build` va en `allow` porque solo comprueba que el juego compila y no rompe nada. `npm install` va en `ask` porque descarga librerías de internet y cambia el proyecto, y quiero saber qué entra. `npm run dev` también va en `ask` porque arranca el servidor del juego y no termina nunca: esa orden la ejecuto yo en mi terminal.
 
 **Problemas y cómo los resolví:** ninguno.
+
+## Paso 2b · Montar el proyecto con OpenCode (28 dic 2026)
+
+**Qué hice:** con OpenCode (Big Pickle), primero en modo plan y luego en build, monté el proyecto Vite + TypeScript estricto + Three.js. El agente creó `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html` y `src/main.ts`, instaló las librerías con `npm install` y comprobó con `npm run build` que compila. Yo revisé y aprobé cada diff, y después lo probé con `npm run dev`: en la consola del navegador (F12) salió la escena de Three.js.
+
+**Órdenes:**
+```powershell
+opencode
+npm run dev
+git status
+git add index.html package-lock.json package.json src tsconfig.json vite.config.ts
+git commit -m "Monta el proyecto Vite + TypeScript estricto + Three.js (sesión 1, paso 2)"
+git push
+```
+
+**Qué aprendí:** antes de dejar que el agente haga algo, hay que leer su plan, porque se le puede olvidar algo: en este caso faltaba `@types/three`, que TypeScript necesita para entender Three.js, y se lo pedí antes de pasar a build. En cada permiso hay que elegir «Allow once» y no «Allow always», para que siga preguntándome la próxima vez. `package.json` dice qué librerías y órdenes tiene el proyecto; `node_modules/` guarda las librerías y no se sube a GitHub, pero `package-lock.json` sí, porque guarda las versiones exactas. `npm run build` comprueba que el juego compila; `npm run dev` lo abre en el navegador y no termina hasta que lo paro.
+
+**Problemas y cómo los resolví:**
+- En el plan faltaba `@types/three`: se lo pedí al agente en un segundo mensaje antes de pasar a build.
+- En un permiso estaba marcado «Allow always» por defecto: lo cambié a «Allow once» con la flecha del teclado.
+- Con Vite en marcha, la ventana de PowerShell no me dejaba escribir órdenes: lo que escribía le llegaba a Vite. Lo paré con `q` + Intro (o Ctrl + C) y volvió a salir `PS C:\Users\crdel\chispa>`.
