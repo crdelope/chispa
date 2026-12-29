@@ -151,4 +151,32 @@ Texto redactado con ayuda de Claude
 **Qué hizo:** instaló Playwright como dependencia de desarrollo y descargó su Chromium (unos 457 MB, más de lo que calculó), creó `herramientas/captura.mjs` (arranca Vite, abre el juego en Chromium sin ventana con `--use-angle=swiftshader`, espera, guarda `capturas/captura.png` y lo cierra todo) y la probó con `node herramientas/captura.mjs`.
 **Lo que revisé en el diff:** que `package.json` solo añadiera `playwright` en `devDependencies` y que no tocara `.gitignore`, `opencode.json` ni `docs/`. Acepté cada permiso con «Allow once».
 **Resultado:** bien. La captura muestra la escena con el cubo, a 7 fps porque sin tarjeta gráfica dibuja el procesador. Después añadí yo en `opencode.json` la regla `"node herramientas/captura.mjs": "allow"` para que el agente pueda hacer capturas sin preguntar.
-**Commit:** Herramienta de captura sin pantalla con Playwright (sesión 1, paso 6)
+**Commit:** Herramienta de captura sin pantalla con Playwright (sesión 1, paso 6).
+
+### Prompt 6 · El escenario por guion de Blender (sesión 2, pasos 1 y 2) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md y @docs/diseno.md.
+>Escribe un guion de Blender, herramientas/blender/azotea.py (con bpy y bmesh), que construya la azotea flotante del diseño y la exporte a public/modelos/azotea.glb.
+>- Piezas: una cubierta octogonal, una tarima central, dos terrazas con rampa, una torre con ascensor, una isla con puente, pilares, cajas, muretes y muelles.
+>- Todas las medidas, en constantes arriba del todo del guion (por ejemplo ALTO_TORRE), en metros.
+>- Cada objeto que choque lleva la propiedad colision = 1. Los puntos especiales son objetos vacíos (empties) con la propiedad tipo: aparicion (al menos 8, uno por jugador), chispa, turbo, muelle y ascensor.
+>- Exporta el GLB con las propiedades personalizadas («extras»), para que lleguen a Three.js en userData.
+>- Los colores se escriben en hexadecimal y se convierten a lineal con una función hex_a_rgb, porque Blender trabaja con colores lineales.
+>- Crea las coordenadas UV por proyección de cubo (1 unidad de UV = 4 m), para poder poner texturas después.
+>- Que se ejecute con: blender --background --python herramientas/blender/azotea.py
+>Ten en cuenta que tengo Blender 5.3: si no estás seguro de cómo se llama una función o una opción de exportación en esa versión, compruébalo ejecutando el guion.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame qué piezas vas a construir, con qué medidas aproximadas y dónde pondrás los puntos especiales.
+
+**Corrección al pasar a build:**
+>Hazlo, con un cambio: la tarima central de 0,3 m de alto en vez de 0,6, para que el robot pueda subirla andando (en la sesión 4 el autostep será de 0,35 m).
+
+**Qué hizo:** primero comprobó en mi Blender 5.3.1 cómo se llaman las opciones del exportador GLB (vio que `export_extras` existe pero viene apagada). Después creó `herramientas/blender/azotea.py`, que construye la azotea (cubierta octogonal de radio 12 m, tarima central, dos terrazas con rampa, torre con ascensor, isla con puente, pilares, cajas, muretes y muelles) y la exporta a `public/modelos/azotea.glb` (63 kB). Lo ejecutó y comprobó 35 mallas con `colision = 1` y UV, y 18 puntos especiales: 8 aparicion, 1 chispa, 4 turbo, 3 muelle y 2 ascensor.
+**Lo que revisé en el diff:** las medidas del plan y dónde iba cada punto especial; que activara `export_extras` para que lleguen `colision` y `tipo`. Acepté con «Allow once».
+**Resultado:** bien. En el plan la tarima medía 0,6 m y la bajé a 0,3 m para que se pueda subir andando.
+**Commit:** Azotea por guion de Blender exportada a GLB con colision y tipo (sesión 2, pasos 1 y 2).

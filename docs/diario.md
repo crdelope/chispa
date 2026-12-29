@@ -162,3 +162,30 @@ No es mío: `npm run desplegar` publica en el servidor del centro con el acceso 
 ## Fin de la sesión 1
 
 Cierro la sesión con la etiqueta de git `sesion-01`. Resultado: un cubo que gira sobre una rejilla, con sombra, cámara que se mueve con el ratón y contador de fps. Compruebo que el cubo gira igual aunque bajen los fps (en la captura, a 7 fps) y que la imagen no se deforma al cambiar el tamaño de la ventana.
+
+# Sesión 2 · El mundo
+
+## Pasos 1 y 2 · El escenario por guion y el convenio con el juego (29 dic 2026)
+
+**Qué hice:** añadí la carpeta de Blender al PATH para poder usarlo desde PowerShell. Con el Prompt 6, OpenCode escribió `herramientas/blender/azotea.py`, un guion de Python que construye la azotea en Blender y la exporta a `public/modelos/azotea.glb`. Cada pieza que choca lleva la propiedad `colision = 1` y los puntos especiales (apariciones, chispa, turbos, muelles y ascensor) son objetos vacíos con la propiedad `tipo`.
+
+**Órdenes:**
+```powershell
+blender --version
+Get-ChildItem "C:/Program Files/Blender Foundation"
+$actual = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$actual;C:\Program Files\Blender Foundation\Blender 5.3", "User")
+blender --background --python herramientas/blender/azotea.py
+Get-Item public/modelos/azotea.glb | Select-Object Name, Length
+git add herramientas public
+git commit -m "Azotea por guion de Blender exportada a GLB con colision y tipo (sesión 2, pasos 1 y 2)"
+git push
+```
+
+**Qué aprendí:** el escenario no se dibuja a mano: lo construye un guion. El agente no puede mover vértices con el ratón, pero sí escribir y corregir código; las medidas están en constantes arriba del guion y, si cambio una (por ejemplo `ALTO_TORRE`), vuelvo a ejecutarlo y el `.glb` se regenera. El juego reconocerá cada pieza por sus propiedades (`colision` y `tipo`), que llegan a Three.js en `userData`, y no por su nombre, porque Blender renombra las copias solo (`caja.001`). Blender usa Z hacia arriba y Three.js Y, pero el exportador lo convierte solo.
+
+**Problemas y cómo los resolví:**
+- PowerShell no encontraba `blender`: la carpeta de Blender no estaba en el PATH. La añadí al PATH de mi usuario con `SetEnvironmentVariable` (sin `setx`, que puede cortar el PATH) y abrí una terminal nueva, porque las que ya estaban abiertas no ven el cambio.
+- En el plan, la tarima medía 0,6 m, y el robot solo podrá subir escalones de hasta 0,35 m: la bajé a 0,3 m.
+- El `.glb` ocupa 63 kB y el de Chispa unos 350 kB: mi azotea tiene menos piezas de decorado, y no es un problema.
+
