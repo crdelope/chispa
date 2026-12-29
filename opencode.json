@@ -19,6 +19,7 @@
       "git diff *": "allow",
       "git log *": "allow",
       "npm run build": "allow",
+      "node herramientas/captura.mjs": "allow",
       "git commit *": "ask",
       "git push *": "deny",
       "git reset *": "deny",
