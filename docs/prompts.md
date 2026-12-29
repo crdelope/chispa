@@ -303,3 +303,62 @@ Texto redactado con ayuda de Claude
 **Lo que revisé:** que la dirección fuera la del repositorio oficial (mrdoob/three.js) y el tamaño antes de descargar. Acepté con «Allow once».
 **Resultado:** bien. En el plan quería crear un HTML temporal fuera del proyecto y borrarlo después (y borrar está prohibido en mi opencode.json): le pedí que usara Blender, sin ficheros temporales.
 **Commit:** Añade el robot RobotExpressive (CC0) y sus créditos (sesión 3, paso 1).
+
+### Prompt 12 · La clase Personaje: clon, color y animaciones (sesión 3, paso 2) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/main.ts y @src/mundo/azotea.ts.
+>robot.glb trae los materiales Main, Grey y Black, 14 animaciones (entre ellas Idle, Walking, Running y Jump) y 43 huesos.
+>Crea src/jugador/personaje.ts con una clase Personaje que:
+>- Clone el modelo con su propio esqueleto, usando SkeletonUtils.clone (no clone()), para que cada robot mueva sus propios huesos.
+>- Permita cambiar el color del material Main con una copia propia del material, para que cada robot tenga su color.
+>- Tenga su AnimationMixer y un método para pasar de una animación a otra con un fundido de 0,3 s (crossFadeTo). Jump se reproduce una sola vez.
+>- Mida 1,8 m de alto: calcula su tamaño con el esqueleto aplicado (SkinnedMesh.computeBoundingBox), porque medida en crudo la caja de un modelo con huesos sale mal.
+>- Tenga frustumCulled = false en sus mallas, para que no desaparezca en el borde de la pantalla.
+>- Actualice el mixer con el paso fijo del bucle.
+>La animación la decidirá el estado del robot (parado, andando, corriendo, saltando), no las teclas.
+>En src/main.ts pon un robot de color naranja en el primer punto de aparición, en Idle. De momento, para probar los fundidos, que las teclas 1, 2, 3 y 4 cambien a Idle, Walking, Running y Jump; esto se quitará en el paso 4.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a escribir en cada fichero.
+
+**Orden para ejecutarlo (en build):**
+>Hazlo.
+
+**Qué hizo:** creó `src/jugador/personaje.ts` con la clase Personaje: clona el modelo con SkeletonUtils.clone, le da una copia propia del material Main para el color, tiene su AnimationMixer con el método `cambiarAnimacion` (fundidos de 0,3 s, Jump con LoopOnce), mide y escala el robot a 1,8 m con el esqueleto aplicado y pone `frustumCulled = false`. En `src/main.ts` carga el robot, lo pone naranja en el primer punto de aparición en Idle y conecta las teclas 1-4 para probar las animaciones. Lo comprobó con `npm run build` y en Chromium (altura medida: 1,800 m, con los pies en y = 0).
+**Lo que revisé en el diff:** que usara SkeletonUtils.clone y no clone(), que copiara el material Main, que el mixer se actualizara con el paso fijo y que midiera el tamaño con el esqueleto. Acepté con «Allow once».
+**Resultado:** bien. Se ve el robot naranja en la azotea, más alto que las cajas, y cambia de animación con las teclas 1-4. El robot añade 19 llamadas de dibujo (56 en total), porque está hecho de muchas piezas: con 8 robots habrá que vigilar el presupuesto de 200.
+**Commit:** Clase Personaje: clon con esqueleto propio, color, fundidos y 1,8 m de alto (sesión 3, paso 2).
+
+### Prompt 13 · La entrada: teclado, ratón y mando en una sola estructura (sesión 3, paso 3) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @docs/diseno.md (apartado «Los controles») y @src/nucleo/bucle.ts.
+>Crea src/nucleo/entrada.ts con una estructura Entrada que sea igual venga de teclado, ratón o mando:
+>- mover: dirección en x y z, de -1 a 1 (WASD o flechas; stick izquierdo del mando). En diagonal no debe valer más de 1.
+>- girarCamara e inclinarCamara: lo que se mueve la cámara (ratón con el puntero capturado al hacer clic; teclas Q y E para girar; stick derecho del mando).
+>- saltar y embestir: pulsaciones que solo valen en el paso de lógica en que se pulsan (Espacio y botón A para saltar; Mayúsculas, clic con el puntero ya capturado y botón X para embestir).
+>Que el bucle lea la entrada una vez por paso de lógica y después marque las pulsaciones como usadas.
+>De momento, para comprobarlo, escribe en la consola la Entrada solo cuando cambie. Lo quitaremos en el paso 4.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a escribir en cada fichero.
+
+**Cambio al pasar a build:**
+>Hazlo, con un cambio: en keydown ignora las repeticiones (e.repeat), para que mantener pulsado Espacio o Mayúsculas no marque el salto o la embestida una y otra vez.
+
+**Corrección después de probarlo (en build):**
+>En la consola, mover sale siempre con x: 0 y z: 0, aunque pulse W, A, S o D (Q y E sí cambian girarCamara). Haz dos cosas:
+>1. Escribe la entrada en la consola con JSON.stringify, para que se vea el valor de ese momento y no el del objeto cuando lo despliego.
+>2. Revisa cómo se calcula mover a partir de WASD y las flechas, y corrígelo si está mal.
+
+**Qué hizo:** creó `src/nucleo/entrada.ts` con la estructura Entrada (mover, girarCamara, inclinarCamara, saltar, embestir): WASD y flechas con la diagonal limitada a 1, Q y E, el ratón con el puntero capturado y el mando con zona muerta de 0,2 y detección de flanco. En `bucle.ts` añadió el callback `alPaso`, que lee la entrada una vez por paso. Tras la corrección: solo lee un mando conectado de verdad e ignora valores no finitos, y escribe la entrada en la consola con JSON.stringify.
+**Lo que revisé en el diff:** la diagonal, que saltar y embestir fueran pulsaciones de un paso y que se ignoraran las repeticiones. Acepté con «Allow once».
+**Resultado:** al probarlo, el ratón y Q/E funcionaban, pero mover salía siempre a 0. La causa era un «mando fantasma» que Windows anunciaba sin estar conectado: su stick a 0 pisaba el teclado. Además, la consola enseña el objeto como está al desplegarlo, no como estaba al escribirlo. Corregido, todo funciona. Las teclas solo llegan después de hacer clic en el juego (la página necesita el foco).
+**Commit:** Entrada: teclado, ratón y mando en una sola estructura; ignora mandos fantasma (sesión 3, paso 3).
