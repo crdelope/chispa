@@ -272,3 +272,57 @@ git push
 ## Fin de la sesión 2
 
 Cierro la sesión con la etiqueta `sesion-02`. Resultado: mi azotea flotante completa, con losas, cielo con degradado, niebla y 48 nubes, y la cámara dando vueltas alrededor. Comprobaciones: el panel marca 37 llamadas de dibujo y 13 580 triángulos (el presupuesto es de 200 y 300 000). Cambié `ALTO_TORRE` en el guion, lo volví a ejecutar y la torre creció sin abrir Blender.
+
+# Sesión 3 · El protagonista
+
+## Paso 1 · El modelo del robot (29 dic 2026)
+
+**Qué hice:** con el Prompt 11, OpenCode descargó el robot RobotExpressive del repositorio oficial de three.js a `public/modelos/robot.glb` (464 kB) y lo inspeccionó con Blender sin ventana: trae 3 materiales (Main, Grey, Black), 14 animaciones (entre ellas Idle, Walking, Running y Jump) y 43 huesos. Añadí el robot a `CREDITOS.md`, con su autor y su licencia CC0.
+
+**Órdenes:**
+```powershell
+git add public/modelos/robot.glb CREDITOS.md docs/prompts.md
+git commit -m "Añade el robot RobotExpressive (CC0) y sus créditos (sesión 3, paso 1)"
+git push
+```
+
+**Qué aprendí:** antes de escribir código con un modelo, hay que mirar qué trae (materiales, animaciones y huesos) para que el agente use los nombres de verdad y no se los invente. Un modelo con licencia CC0 se puede usar, cambiar y repartir sin pedir permiso, pero igualmente lo apunto en los créditos.
+
+**Problemas y cómo los resolví:**
+- Para mirar el modelo, el agente quería crear un fichero temporal fuera del proyecto y borrarlo después (y borrar está prohibido en mi `opencode.json`): le pedí que usara Blender, sin ficheros temporales.
+
+## Paso 2 · El personaje (29 dic 2026)
+
+**Qué hice:** con el Prompt 12, OpenCode creó `src/jugador/personaje.ts` con la clase Personaje, y puso un robot naranja en el primer punto de aparición. Con las teclas 1, 2, 3 y 4 cambia entre Idle, Walking, Running y Jump, con un fundido suave.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "Clase Personaje: clon con esqueleto propio, color, fundidos y 1,8 m de alto (sesión 3, paso 2)"
+git push
+```
+
+**Qué aprendí:** un personaje se anima moviendo los huesos de su esqueleto, y cada animación (Idle, Running…) es un clip con nombre. Para tener varios robots, cada uno necesita su propio esqueleto (`SkeletonUtils.clone`, no `clone()`) y su propia copia del material Main, para tener su color. El AnimationMixer reproduce los clips, y `crossFadeTo` mezcla uno con otro durante 0,3 s para que no se corte en seco. La animación la decidirá el estado del robot, no las teclas, para que sirva igual para mí, para los rivales y para los robots de la red.
+
+**Problemas y cómo los resolví:**
+- Ninguno. Metí en el prompt los fallos que cuenta la sesión 3 (robot diminuto, clones que comparten huesos, robot que desaparece en el borde) y no aparecieron.
+- El robot añade 19 llamadas de dibujo (56 en total), porque está hecho de muchas piezas. Con 8 robots habrá que vigilar el límite de 200.
+
+## Paso 3 · La entrada (29 dic 2026)
+
+**Qué hice:** con el Prompt 13, OpenCode creó `src/nucleo/entrada.ts`, que junta teclado, ratón y mando en una sola estructura (Entrada), y la conectó al bucle para leerla una vez por paso de lógica. De momento la escribe en la consola; el robot todavía no se mueve.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "Entrada: teclado, ratón y mando en una sola estructura; ignora mandos fantasma (sesión 3, paso 3)"
+git push
+```
+
+**Qué aprendí:** si teclado, ratón y mando acaban en la misma estructura, el resto del juego no necesita saber qué dispositivo hay, y los rivales del ordenador podrán producir la misma Entrada que yo. Saltar y embestir son pulsaciones: solo valen en el paso en que se pulsan, y hay que ignorar las repeticiones del teclado al mantener una tecla. En diagonal, la dirección se corrige para que no valga más de 1. Las teclas solo llegan a la página cuando tiene el foco, por eso hay que hacer clic en el juego primero.
+
+**Problemas y cómo los resolví:**
+- Al probarlo, el ratón y Q/E funcionaban, pero `mover` salía siempre a 0 al pulsar WASD. Era un «mando fantasma»: Windows anunciaba un mando que no estaba conectado, y su stick a 0 pisaba el teclado. Se lo expliqué al agente y ahora solo lee un mando conectado de verdad.
+- La consola me engañaba: al desplegar un objeto, enseña cómo está en ese momento, no cómo estaba cuando se escribió. Se arregla escribiéndolo como texto con `JSON.stringify`.
