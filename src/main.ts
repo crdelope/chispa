@@ -1,5 +1,6 @@
 import { crearEscena } from "./mundo/escena";
 import { cargarAzotea } from "./mundo/azotea";
+import { anadirCielo } from "./mundo/cielo";
 import { iniciarBucle } from "./nucleo/bucle";
 import { crearContadorFps } from "./nucleo/fps";
 
@@ -10,8 +11,9 @@ async function iniciar(): Promise<void> {
   }
 
   const { renderer, escena, camara, controles } = crearEscena(contenedor);
-  const marcarFotograma = crearContadorFps();
+  const marcarFotograma = crearContadorFps(renderer);
 
+  anadirCielo(escena);
   await cargarAzotea(escena);
 
   iniciarBucle(
@@ -19,9 +21,9 @@ async function iniciar(): Promise<void> {
       // La lógica del juego irá aquí (paso fijo de 1/60 s).
     },
     () => {
-      marcarFotograma();
       controles.update();
       renderer.render(escena, camara);
+      marcarFotograma();
     },
   );
 }
