@@ -230,3 +230,31 @@ Texto redactado con ayuda de Claude
 **Resultado:** bien. Se ven las losas con sus juntas en todas las superficies por donde se anda, y cada losa mide más o menos lo que una caja y media.
 **Commit:** Texturas de losas en canvas: color, normales y rugosidad (sesión 2, paso 4).
 
+### Prompt 9 · Cielo, niebla y nubes instanciadas, y panel de rendimiento (sesión 2, paso 5) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/mundo/escena.ts, @src/nucleo/fps.ts y @src/main.ts.
+>Crea src/mundo/cielo.ts que añada a la escena:
+>- Una cúpula de cielo con degradado: azul intenso arriba y más claro en el horizonte.
+>- Niebla (Fog) del mismo color que el horizonte, que empiece después del borde de la azotea (mide unos 24 m), para que no se vea dónde acaba el mundo.
+>- 48 nubes alrededor de la azotea, por debajo y por los lados, todas en una sola llamada de dibujo con InstancedMesh, cada una con su posición, tamaño y giro.
+>Amplía src/nucleo/fps.ts para que el panel muestre, además de los fps, las llamadas de dibujo y los triángulos de cada fotograma (renderer.info.render.calls y renderer.info.render.triangles), y que se pueda mostrar u ocultar con la tecla F3.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a escribir en cada fichero.
+
+**Orden para ejecutarlo (en build):**
+>Hazlo.
+
+**Corrección después de ver el resultado (en build):**
+>Dos cambios en src/mundo/cielo.ts:
+>1. Las nubes se ven todas iguales. Haz cada nube con tres óvalos: uno central más grande y dos más pequeños a los lados, un poco amontonados, cada uno con su tamaño y su posición algo al azar, y con escala distinta en cada eje. Dale a cada nube un tono un poco distinto (setColorAt). Todos los óvalos en el mismo InstancedMesh, para que siga siendo una sola llamada de dibujo.
+>2. Pon parte de las nubes por encima de la azotea, pero lejos, más allá de su borde, para que se vean en lo alto sin tapar nunca el juego desde la cámara. El resto, alrededor y por debajo, como ahora.
+
+**Qué hizo:** creó `src/mundo/cielo.ts` con una cúpula con degradado (BackSide, sin niebla), niebla del color del horizonte desde unos 35 m de la cámara y 48 nubes en un solo InstancedMesh. Amplió `src/nucleo/fps.ts` para que el panel muestre fps, llamadas de dibujo y triángulos, y se oculte con F3. Después de la corrección, cada nube son tres óvalos (144 instancias en 1 llamada), 16 de ellas altas y lejos, a entre 38 y 70 m del centro, fuera de la órbita de la cámara.
+**Lo que revisé en el diff:** que las nubes fueran un solo InstancedMesh, que la cúpula no tuviera niebla y que el panel leyera las cifras después de `renderer.render()`. Acepté con «Allow once».
+**Resultado:** bien. Al principio todas las nubes tenían la misma forma de óvalo y no había ninguna por encima: le pedí nubes de tres óvalos con tamaños y tonos distintos, y unas pocas altas pero lejos. El panel marca 60 fps, 37 llamadas y 13 580 triángulos, muy por debajo del presupuesto (200 llamadas y 300 000 triángulos).
+**Commit:** Cielo con degradado, niebla, 48 nubes de tres óvalos en una llamada y panel F3 (sesión 2, paso 5).

@@ -226,3 +226,22 @@ git push
 
 **Problemas y cómo los resolví:**
 - Para que OpenCode leyera las reglas nuevas de `opencode.json`, no bastaba con `/new`: tuve que cerrarlo con Ctrl + C y volver a abrirlo.
+
+## Paso 5 · Cielo y ambiente (29 dic 2026)
+
+**Qué hice:** con el Prompt 9, OpenCode creó `src/mundo/cielo.ts` (cúpula con degradado, niebla y nubes) y amplió el panel de fps para que muestre también las llamadas de dibujo y los triángulos, y se oculte con F3. Al ver el resultado, le pedí que cada nube tuviera tres óvalos con tamaños y tonos distintos, y que hubiera nubes altas, pero lejos de la azotea.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "Cielo con degradado, niebla, 48 nubes de tres óvalos en una llamada y panel F3 (sesión 2, paso 5)"
+git push
+```
+
+**Qué aprendí:** cada objeto distinto es una orden a la tarjeta gráfica (una llamada de dibujo) en cada fotograma. Si muchos objetos son copias de la misma forma, una malla instanciada (`InstancedMesh`) los dibuja todos en una sola llamada: se manda la forma una vez y la lista de posiciones. Las copias no tienen por qué parecer iguales: a cada una se le puede dar su tamaño, su giro y su color. El presupuesto de un juego web es de menos de 200 llamadas y unos 300 000 triángulos, y lo controlo con el panel de F3. La cúpula del cielo se dibuja por dentro (`BackSide`) porque la cámara está dentro de ella, y la niebla se mide desde la cámara, no desde el centro.
+
+**Problemas y cómo los resolví:**
+- Las 48 nubes eran el mismo óvalo y se veían raras: hice cada nube con tres óvalos al azar, sin perder la llamada única (144 instancias, 37 llamadas en total).
+- No había nubes por encima, pero una nube justo encima taparía la cámara del juego: las puse altas y lejos, fuera de la órbita de la cámara.
+- Vistas desde abajo, algunas nubes salen muy oscuras, por la luz de relleno gris que viene de abajo. Desde la cámara del juego casi no se ve.
