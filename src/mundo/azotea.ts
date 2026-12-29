@@ -1,0 +1,76 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+export interface MarcasAzotea {
+  apariciones: THREE.Vector3[];
+  chispa: THREE.Vector3 | null;
+  turbos: THREE.Vector3[];
+  muelles: THREE.Vector3[];
+  ascensor: THREE.Vector3[];
+}
+
+// Carga la azotea desde el GLB y devuelve las marcas especiales (por userData.tipo).
+export async function cargarAzotea(escena: THREE.Scene): Promise<MarcasAzotea> {
+  const cargador = new GLTFLoader();
+  // La ruta usa BASE_URL para que funcione con base: "./" en Vite.
+  const ruta = `${import.meta.env.BASE_URL}modelos/azotea.glb`;
+  const gltf = await cargador.loadAsync(ruta);
+
+  escena.add(gltf.scene);
+
+  const marcas: MarcasAzotea = {
+    apariciones: [],
+    chispa: null,
+    turbos: [],
+    muelles: [],
+    ascensor: [],
+  };
+
+  gltf.scene.traverse((objeto) => {
+    // Activa sombras en todas las mallas.
+    if ((objeto as THREE.Mesh).isMesh) {
+      const malla = objeto as THREE.Mesh;
+      malla.castShadow = true;
+      malla.receiveShadow = true;
+    }
+
+    // Lee la marca por tipo (sin buscar por nombre) y guarda su posición en mundo.
+    const tipo = objeto.userData.tipo;
+    if (typeof tipo !== "string") {
+      return;
+    }
+
+    const posicion = new THREE.Vector3();
+    objeto.getWorldPosition(posicion);
+
+    switch (tipo) {
+      case "aparicion":
+        marcas.apariciones.push(posicion);
+        break;
+      case "chispa":
+        marcas.chispa = posicion;
+        break;
+      case "turbo":
+        marcas.turbos.push(posicion);
+        break;
+      case "muelle":
+        marcas.muelles.push(posicion);
+        break;
+      case "ascensor":
+        marcas.ascensor.push(posicion);
+        break;
+      default:
+        break;
+    }
+  });
+
+  console.log("Marcas de la azotea:", {
+    apariciones: marcas.apariciones.length,
+    chispa: marcas.chispa ? 1 : 0,
+    turbos: marcas.turbos.length,
+    muelles: marcas.muelles.length,
+    ascensor: marcas.ascensor.length,
+  });
+
+  return marcas;
+}

@@ -24,6 +24,8 @@
       "git push *": "deny",
       "git reset *": "deny",
       "rm *": "deny",
+      "Remove-Item *": "deny",
+      "del *": "deny",
       "sudo *": "deny"
     }
   },

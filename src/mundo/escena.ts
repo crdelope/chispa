@@ -6,7 +6,6 @@ export interface Escena {
   escena: THREE.Scene;
   camara: THREE.PerspectiveCamera;
   controles: OrbitControls;
-  cubo: THREE.Mesh;
 }
 
 export function crearEscena(contenedor: HTMLElement): Escena {
@@ -20,52 +19,35 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color(0x87ceeb);
 
+  // Cámara alejada para encuadrar la azotea entera (unos 24 m de lado a lado).
   const camara = new THREE.PerspectiveCamera(
     60,
     window.innerWidth / window.innerHeight,
     0.1,
-    1000,
+    200,
   );
-  camara.position.set(6, 6, 6);
+  camara.position.set(18, 14, 18);
   camara.lookAt(0, 0, 0);
 
   const relleno = new THREE.HemisphereLight(0xffffff, 0x444444, 0.8);
   escena.add(relleno);
 
   const sol = new THREE.DirectionalLight(0xffffff, 1.5);
-  sol.position.set(5, 10, 5);
+  sol.position.set(10, 20, 10);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(1024, 1024);
+  sol.shadow.mapSize.set(2048, 2048);
   sol.shadow.camera.near = 0.5;
-  sol.shadow.camera.far = 30;
-  sol.shadow.camera.left = -10;
-  sol.shadow.camera.right = 10;
-  sol.shadow.camera.top = 10;
-  sol.shadow.camera.bottom = -10;
+  sol.shadow.camera.far = 60;
+  sol.shadow.camera.left = -16;
+  sol.shadow.camera.right = 16;
+  sol.shadow.camera.top = 16;
+  sol.shadow.camera.bottom = -16;
   escena.add(sol);
 
-  const suelo = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 40),
-    new THREE.MeshStandardMaterial({ color: 0x888888 }),
-  );
-  suelo.rotation.x = -Math.PI / 2;
-  suelo.receiveShadow = true;
-  escena.add(suelo);
-
-  const rejilla = new THREE.GridHelper(40, 40, 0x444444, 0x666666);
-  rejilla.position.y = 0.01;
-  escena.add(rejilla);
-
-  const cubo = new THREE.Mesh(
-    new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0x00aaff }),
-  );
-  cubo.position.y = 0.5;
-  cubo.castShadow = true;
-  escena.add(cubo);
-
   const controles = new OrbitControls(camara, renderer.domElement);
-  controles.target.set(0, 0.5, 0);
+  controles.target.set(0, 0, 0);
+  // La cámara da vueltas sola para ver la azotea desde todos los lados.
+  controles.autoRotate = true;
   controles.update();
 
   window.addEventListener("resize", () => {
@@ -74,5 +56,5 @@ export function crearEscena(contenedor: HTMLElement): Escena {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  return { renderer, escena, camara, controles, cubo };
+  return { renderer, escena, camara, controles };
 }
