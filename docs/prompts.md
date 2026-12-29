@@ -282,3 +282,24 @@ Texto redactado con ayuda de Claude
 **Lo que revisé en el diff:** que la zona de sombras cubriera la azotea y la isla, que el mapa no pasara de 2048 y que el entorno fuera a `scene.environment` y no al fondo. Acepté con «Allow once».
 **Resultado:** bien. Han desaparecido las ondas del suelo, las sombras se siguen viendo oscuras, los colores están más vivos y las nubes ya no salen negras desde abajo.
 **Commit:** La luz: sol que cubre la azotea, sin acné de sombra, relleno suave y mapa de entorno (sesión 2, paso 6).
+
+### Prompt 11 · Descargar el robot y mirar qué trae (sesión 3, paso 1) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md y @CREDITOS.md.
+>Descarga el robot RobotExpressive del repositorio oficial de three.js en GitHub (examples/models/gltf/RobotExpressive/RobotExpressive.glb) y guárdalo como public/modelos/robot.glb. Antes de descargarlo, dime la dirección exacta y cuánto ocupa.
+>Después, sin escribir nada del juego todavía, carga robot.glb y dime qué materiales y qué animaciones trae (sus nombres exactos) y cuántos huesos tiene el esqueleto.
+>No cambies CREDITOS.md: lo hago yo.
+>No cambies nada todavía: explícame cómo lo vas a descargar y cómo vas a mirar lo que trae.
+
+**Cambio al pasar a build:**
+>Hazlo, con un cambio: para mirar lo que trae robot.glb no crees ficheros temporales. Usa Blender sin ventana (blender --background --python-expr), importa el GLB y escribe los nombres de los materiales, de las animaciones y el número de huesos, como hiciste con el exportador en la sesión 2.
+
+**Qué hizo:** comprobó la dirección y el tamaño con `curl.exe -sI` (463 988 bytes), descargó el robot con `curl.exe -L -o public/modelos/robot.glb` desde el repositorio oficial de three.js y lo inspeccionó con Blender sin ventana. Trae 3 materiales (Main, Grey, Black), 14 animaciones (Dance, Death, Idle, Jump, No, Punch, Running, Sitting, Standing, ThumbsUp, Walking, WalkJump, Wave, Yes) y 43 huesos.
+**Lo que revisé:** que la dirección fuera la del repositorio oficial (mrdoob/three.js) y el tamaño antes de descargar. Acepté con «Allow once».
+**Resultado:** bien. En el plan quería crear un HTML temporal fuera del proyecto y borrarlo después (y borrar está prohibido en mi opencode.json): le pedí que usara Blender, sin ficheros temporales.
+**Commit:** Añade el robot RobotExpressive (CC0) y sus créditos (sesión 3, paso 1).

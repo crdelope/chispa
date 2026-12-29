@@ -21,3 +21,7 @@ De dónde sale cada cosa que usa Chispa y con qué licencia.
 ## Herramientas
 
 - [Blender](https://www.blender.org/) (GPL): solo lo uso para generar la azotea; no se reparte con el juego.
+
+## Modelos
+
+- **El robot** (`public/modelos/robot.glb`): RobotExpressive, de Tomás Laulhé (Quaternius), con modificaciones de Don McCurdy. Licencia CC0. Descargado del repositorio oficial de three.js: https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive
