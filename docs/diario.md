@@ -135,3 +135,30 @@ git push
 
 **Problemas y cómo los resolví:**
 - En la consola salió un error 404 de `favicon.ico`: es el icono de la pestaña, que el navegador busca solo. No afecta al juego.
+
+## Paso 6 · Los ojos del agente (29 dic 2026)
+
+**Qué hice:** con el Prompt 5, OpenCode instaló Playwright y su Chromium y creó `herramientas/captura.mjs`, que abre el juego en un navegador sin ventana y guarda una imagen en `capturas/captura.png`. Añadí en `opencode.json` la regla para que el agente la pueda ejecutar sin preguntar.
+
+**Órdenes:**
+```powershell
+node herramientas/captura.mjs
+start capturas/captura.png
+git add package.json package-lock.json herramientas opencode.json
+git commit -m "Herramienta de captura sin pantalla con Playwright (sesión 1, paso 6)"
+git push
+```
+
+**Qué aprendí:** el agente no ve el juego: solo sabe si compila. Con la captura puede comprobar cómo se ve lo que ha hecho, en vez de suponerlo. La herramienta arranca Vite ella sola, abre Chromium sin ventana (headless) y lo cierra todo al terminar. Con `--use-angle=swiftshader` dibuja aunque no haya tarjeta gráfica, pero va lento: en la captura salen 7 fps. Aun así el cubo gira a la misma velocidad, porque la lógica va a paso fijo de 1/60 s (lo del paso 5).
+
+**Problemas y cómo los resolví:**
+- La descarga de Chromium fue de unos 457 MB, mucho más de lo que dijo el agente: se guarda una sola vez en una carpeta de Playwright, no en el proyecto.
+- Un `git push` falló con «fatal error in commit_refs_rules»: era un fallo momentáneo de GitHub. Lo repetí y funcionó; el commit no se pierde.
+
+## Paso 7 · Publicado (29 dic 2026)
+
+No es mío: `npm run desplegar` publica en el servidor del centro con el acceso del profesor. Lo que cuenta es mi repositorio de GitHub.
+
+## Fin de la sesión 1
+
+Cierro la sesión con la etiqueta de git `sesion-01`. Resultado: un cubo que gira sobre una rejilla, con sombra, cámara que se mueve con el ratón y contador de fps. Compruebo que el cubo gira igual aunque bajen los fps (en la captura, a 7 fps) y que la imagen no se deforma al cambiar el tamaño de la ventana.

@@ -126,4 +126,29 @@ Texto redactado con ayuda de Claude
 **Qué hizo:** creó `src/nucleo/bucle.ts` (lógica a paso fijo de 1/60 s con acumulador, límite de 0,25 s y comentario explicando el porqué), `src/nucleo/fps.ts` (contador de fps en una esquina) y cambió `src/main.ts` para usar el bucle en lugar de `setAnimationLoop`.
 **Lo que revisé en el diff:** que hubiera `PASO_FIJO = 1 / 60`, el `while` que resta el paso del acumulador, el límite de 0,25 s, el comentario del porqué, y que el giro del cubo usara una velocidad por segundo multiplicada por el paso. Acepté con «Allow once».
 **Resultado:** bien. El cubo gira a velocidad constante y el contador marca 60 fps.
-**Commit:** Bucle a paso fijo de 1/60 s y contador de fps (sesión 1, paso 5)
+**Commit:** Bucle a paso fijo de 1/60 s y contador de fps (sesión 1, paso 5).
+
+### Prompt 5 · Los ojos del agente: captura sin pantalla (sesión 1, paso 6) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md y @package.json.
+>Hazme una herramienta, herramientas/captura.mjs, que abra el juego en Chromium sin pantalla y guarde una captura en capturas/captura.png, para que puedas ver lo que has hecho.
+>- Que funcione sola: que arranque ella misma el servidor de Vite, abra la página, espere unos segundos a que se dibuje la escena, haga la captura y lo cierre todo al terminar.
+>- Usa Playwright como dependencia de desarrollo.
+>- Lanza Chromium con --use-angle=swiftshader, para que dibuje WebGL aunque no haya tarjeta gráfica.
+>- Que se ejecute con: node herramientas/captura.mjs
+>Antes de instalar nada, dime qué vas a instalar y cuánto ocupa más o menos la descarga de Chromium.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a hacer.
+
+**Orden para ejecutarlo (en build):**
+>Hazlo. capturas/ ya está en .gitignore, no hace falta tocarlo.
+
+**Qué hizo:** instaló Playwright como dependencia de desarrollo y descargó su Chromium (unos 457 MB, más de lo que calculó), creó `herramientas/captura.mjs` (arranca Vite, abre el juego en Chromium sin ventana con `--use-angle=swiftshader`, espera, guarda `capturas/captura.png` y lo cierra todo) y la probó con `node herramientas/captura.mjs`.
+**Lo que revisé en el diff:** que `package.json` solo añadiera `playwright` en `devDependencies` y que no tocara `.gitignore`, `opencode.json` ni `docs/`. Acepté cada permiso con «Allow once».
+**Resultado:** bien. La captura muestra la escena con el cubo, a 7 fps porque sin tarjeta gráfica dibuja el procesador. Después añadí yo en `opencode.json` la regla `"node herramientas/captura.mjs": "allow"` para que el agente pueda hacer capturas sin preguntar.
+**Commit:** Herramienta de captura sin pantalla con Playwright (sesión 1, paso 6)
