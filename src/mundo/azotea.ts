@@ -1,5 +1,15 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { crearTexturaLosas } from "./texturas";
+
+const SUPERFICIES_ANDABLES = new Set([
+  "Cubierta",
+  "Tarima",
+  "Terraza",
+  "Rampa",
+  "Isla",
+  "Puente",
+]);
 
 export interface MarcasAzotea {
   apariciones: THREE.Vector3[];
@@ -18,6 +28,8 @@ export async function cargarAzotea(escena: THREE.Scene): Promise<MarcasAzotea> {
 
   escena.add(gltf.scene);
 
+  const losas = crearTexturaLosas();
+
   const marcas: MarcasAzotea = {
     apariciones: [],
     chispa: null,
@@ -32,6 +44,18 @@ export async function cargarAzotea(escena: THREE.Scene): Promise<MarcasAzotea> {
       const malla = objeto as THREE.Mesh;
       malla.castShadow = true;
       malla.receiveShadow = true;
+
+      const material = malla.material;
+      const materiales = Array.isArray(material) ? material : [material];
+      for (const mat of materiales) {
+        if (mat instanceof THREE.MeshStandardMaterial && SUPERFICIES_ANDABLES.has(mat.name)) {
+          mat.map = losas.map;
+          mat.normalMap = losas.normalMap;
+          mat.roughnessMap = losas.roughnessMap;
+          mat.roughness = 1;
+          mat.needsUpdate = true;
+        }
+      }
     }
 
     // Lee la marca por tipo (sin buscar por nombre) y guarda su posición en mundo.
