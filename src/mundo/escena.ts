@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 export interface Escena {
   renderer: THREE.WebGLRenderer;
@@ -29,20 +30,31 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   camara.position.set(18, 14, 18);
   camara.lookAt(0, 0, 0);
 
-  const relleno = new THREE.HemisphereLight(0xffffff, 0x444444, 0.8);
+  // Relleno suave para que no tape las sombras; el tono de abajo aclara las nubes vistas desde abajo.
+  const relleno = new THREE.HemisphereLight(0xffffff, 0xddeeff, 0.45);
   escena.add(relleno);
 
+  // Sol que cubre con sombras toda la azotea y la isla (unos 24 m, isla hasta z ≈ -20).
   const sol = new THREE.DirectionalLight(0xffffff, 1.5);
   sol.position.set(10, 20, 10);
   sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048);
-  sol.shadow.camera.near = 0.5;
-  sol.shadow.camera.far = 60;
-  sol.shadow.camera.left = -16;
-  sol.shadow.camera.right = 16;
-  sol.shadow.camera.top = 16;
-  sol.shadow.camera.bottom = -16;
+  sol.shadow.camera.near = 1;
+  sol.shadow.camera.far = 70;
+  sol.shadow.camera.left = -22;
+  sol.shadow.camera.right = 22;
+  sol.shadow.camera.top = 22;
+  sol.shadow.camera.bottom = -22;
+  // Corrige las ondas de "acné de sombra" en superficies planas.
+  sol.shadow.bias = -0.0005;
+  sol.shadow.normalBias = 0.03;
   escena.add(sol);
+
+  // Mapa de entorno para que lo metálico refleje algo, sin sustituir el fondo de cielo.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  escena.environmentIntensity = 0.4;
+  pmrem.dispose();
 
   const controles = new OrbitControls(camara, renderer.domElement);
   controles.target.set(0, 0, 0);
