@@ -180,3 +180,30 @@ Texto redactado con ayuda de Claude
 **Lo que revisé en el diff:** las medidas del plan y dónde iba cada punto especial; que activara `export_extras` para que lleguen `colision` y `tipo`. Acepté con «Allow once».
 **Resultado:** bien. En el plan la tarima medía 0,6 m y la bajé a 0,3 m para que se pueda subir andando.
 **Commit:** Azotea por guion de Blender exportada a GLB con colision y tipo (sesión 2, pasos 1 y 2).
+
+### Prompt 7 · Cargar la azotea en el juego (sesión 2, paso 3) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/mundo/escena.ts, @src/main.ts y las constantes de arriba de @herramientas/blender/azotea.py.
+>Crea src/mundo/azotea.ts con una función async cargarAzotea(escena) que:
+>- Cargue public/modelos/azotea.glb con GLTFLoader. La ruta, con import.meta.env.BASE_URL delante, para que funcione con base: "./".
+>- Active castShadow y receiveShadow en todas las mallas.
+>- Recorra los objetos y, sin buscarlos por nombre, use userData.tipo para devolver las marcas: apariciones (lista de posiciones), chispa, turbos, muelles y ascensor.
+>- Escriba en la consola cuántas marcas de cada tipo ha encontrado, para comprobarlo.
+>En src/mundo/escena.ts quita el suelo, la rejilla y el cubo. Aleja la cámara para que se vea la azotea entera (mide unos 24 m de lado a lado) y activa en los OrbitControls la rotación automática (autoRotate), para que la cámara dé vueltas sola.
+>En src/main.ts carga la azotea con cargarAzotea y quita el giro del cubo.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a escribir en cada fichero.
+
+**Corrección al pasar a build:**
+>Hazlo, con un cambio: en src/main.ts no uses await en el nivel superior (top-level await), porque Vite no lo acepta con el target actual. Mete la carga en una función async iniciar() y llámala al final del fichero.
+
+**Qué hizo:** creó `src/mundo/azotea.ts` con `cargarAzotea`, que carga el GLB con GLTFLoader, activa las sombras en todas las mallas y recoge las marcas por `userData.tipo` (sin buscar por nombre). En `escena.ts` quitó el suelo, la rejilla y el cubo, alejó la cámara, activó `autoRotate` y amplió la zona de sombras del sol. En `main.ts` carga la azotea dentro de `iniciar()`. Añadió `src/vite-env.d.ts` para que TypeScript conozca `import.meta.env.BASE_URL`. Lo comprobó con `npm run build` y cargándolo en Chromium.
+**Lo que revisé en el diff:** que usara `userData.tipo` y no los nombres, que la ruta del modelo llevara `import.meta.env.BASE_URL` y que no hubiera `await` en el nivel superior. Acepté con «Allow once».
+**Resultado:** bien. Se ve la azotea entera girando y la consola dice: apariciones 8, chispa 1, turbos 4, muelles 3, ascensor 2. En el plan iba a usar top-level await y se lo cambié antes de build. Al final borró con `Remove-Item` un fichero temporal suyo: añadí en `opencode.json` las reglas `"Remove-Item *": "deny"` y `"del *": "deny"`, porque `"rm *"` no cubre esas órdenes. En el suelo se ven ondas de «acné de sombra»: lo arreglaré en el paso 6.
+**Commit:** Carga la azotea GLB y sus marcas por userData; cámara que gira sola (sesión 2, paso 3).
+

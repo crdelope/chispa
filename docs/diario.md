@@ -189,3 +189,23 @@ git push
 - En el plan, la tarima medía 0,6 m, y el robot solo podrá subir escalones de hasta 0,35 m: la bajé a 0,3 m.
 - El `.glb` ocupa 63 kB y el de Chispa unos 350 kB: mi azotea tiene menos piezas de decorado, y no es un problema.
 
+## Paso 3 · La carga del GLB (29 dic 2026)
+
+**Qué hice:** con el Prompt 7, OpenCode creó `src/mundo/azotea.ts`, que carga `azotea.glb` en el juego y devuelve las marcas (apariciones, chispa, turbos, muelles y ascensor). Quitó el cubo, el suelo y la rejilla de la sesión 1 y puso la cámara a dar vueltas sola. Ahora en el navegador se ve mi azotea entera.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src opencode.json
+git commit -m "Carga la azotea GLB y sus marcas por userData; cámara que gira sola (sesión 2, paso 3)"
+git push
+```
+
+**Qué aprendí:** `GLTFLoader` lee el `.glb` y, con `traverse`, se recorren todos sus objetos uno a uno. Las propiedades que puse en Blender (`colision` y `tipo`) llegan a Three.js en `userData`, y así el juego encuentra las marcas sin depender de los nombres. La posición de una marca se toma con `getWorldPosition`, porque si está colgada de otro objeto su `position` es respecto a su padre, no al mundo. Cargar un modelo tarda, así que la función es `async` y hay que esperarla con `await` dentro de otra función `async`.
+
+**Problemas y cómo los resolví:**
+- El plan usaba `await` fuera de una función (top-level await), que Vite no acepta con mi configuración: le pedí meterlo en una función `iniciar()`.
+- TypeScript no conocía `import.meta.env.BASE_URL`: el agente añadió `src/vite-env.d.ts`, que le explica lo que añade Vite.
+- La regla `"rm *": "deny"` no impide borrar con `Remove-Item` ni con `del`: añadí esas dos reglas en `opencode.json` y reinicié OpenCode para que las lea.
+- En el suelo salen unas ondas: es el «acné de sombra», cuando una superficie se hace sombra a sí misma. Se arregla con `shadow.bias` en el paso 6.
+- Big Pickle no puede ver imágenes: las capturas las reviso yo.
