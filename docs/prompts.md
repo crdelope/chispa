@@ -258,3 +258,27 @@ Texto redactado con ayuda de Claude
 **Lo que revisé en el diff:** que las nubes fueran un solo InstancedMesh, que la cúpula no tuviera niebla y que el panel leyera las cifras después de `renderer.render()`. Acepté con «Allow once».
 **Resultado:** bien. Al principio todas las nubes tenían la misma forma de óvalo y no había ninguna por encima: le pedí nubes de tres óvalos con tamaños y tonos distintos, y unas pocas altas pero lejos. El panel marca 60 fps, 37 llamadas y 13 580 triángulos, muy por debajo del presupuesto (200 llamadas y 300 000 triángulos).
 **Commit:** Cielo con degradado, niebla, 48 nubes de tres óvalos en una llamada y panel F3 (sesión 2, paso 5).
+
+### Prompt 10 · La luz: sol que cubre la azotea, sin acné de sombra, y mapa de entorno (sesión 2, paso 6) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/mundo/escena.ts y @src/mundo/cielo.ts.
+>Ajusta la luz en src/mundo/escena.ts:
+>- El sol (DirectionalLight) tiene que cubrir con sus sombras toda la azotea (unos 24 m de lado, más la isla), con un mapa de sombras de buena calidad sin pasar de 2048.
+>- En el suelo se ven ondas de «acné de sombra»: corrígelo con shadow.bias y shadow.normalBias.
+>- Que la luz de relleno (HemisphereLight) sea más suave que el sol, para que no tape las sombras, y que su color de abajo sea más claro, para que las nubes vistas desde abajo no queden tan oscuras.
+>- Añade un mapa de entorno (por ejemplo, RoomEnvironment con PMREMGenerator) en scene.environment, para que lo metálico refleje algo. No lo pongas de fondo: el fondo sigue siendo la cúpula del cielo.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué valores vas a cambiar y por qué.
+
+**Añadido al pasar a build:**
+>Hazlo, con un añadido: pon scene.environmentIntensity a 0.4, para que el mapa de entorno no aclare las sombras.
+
+**Qué hizo:** en `src/mundo/escena.ts` amplió la zona de sombras del sol a 44 × 44 m (de −22 a 22) con un mapa de 2048, corrigió el acné de sombra con `shadow.bias = -0.0005` y `shadow.normalBias = 0.03`, bajó la luz de relleno a 0,45 con el color de abajo azul pálido (`0xddeeff`) y añadió un mapa de entorno con RoomEnvironment y PMREMGenerator, con `environmentIntensity = 0.4`.
+**Lo que revisé en el diff:** que la zona de sombras cubriera la azotea y la isla, que el mapa no pasara de 2048 y que el entorno fuera a `scene.environment` y no al fondo. Acepté con «Allow once».
+**Resultado:** bien. Han desaparecido las ondas del suelo, las sombras se siguen viendo oscuras, los colores están más vivos y las nubes ya no salen negras desde abajo.
+**Commit:** La luz: sol que cubre la azotea, sin acné de sombra, relleno suave y mapa de entorno (sesión 2, paso 6).
