@@ -5,6 +5,7 @@ import { anadirCielo } from "./mundo/cielo";
 import { Personaje } from "./jugador/personaje";
 import { iniciarBucle } from "./nucleo/bucle";
 import { crearContadorFps } from "./nucleo/fps";
+import { crearEntrada, type Entrada } from "./nucleo/entrada";
 
 const ANIMACIONES_TECLAS: Record<string, string> = {
   "1": "Idle",
@@ -43,6 +44,9 @@ async function iniciar(): Promise<void> {
     }
   });
 
+  const entrada = crearEntrada(renderer.domElement);
+  let ultimaEntrada = "";
+
   iniciarBucle(
     (paso) => {
       robot.actualizar(paso);
@@ -51,6 +55,15 @@ async function iniciar(): Promise<void> {
       controles.update();
       renderer.render(escena, camara);
       marcarFotograma();
+    },
+    () => {
+      const estado: Entrada = entrada.leer();
+      const resumen = JSON.stringify(estado);
+      if (resumen !== ultimaEntrada) {
+        console.log("entrada", resumen);
+        ultimaEntrada = resumen;
+      }
+      entrada.consumirPulsaciones();
     },
   );
 }

@@ -14,13 +14,18 @@
 
 export type Actualizar = (paso: number) => void;
 export type Dibujar = () => void;
+export type AlPaso = () => void;
 
 const PASO_FIJO = 1 / 60;
 // Límite para evitar la "espiral de la muerte": si un fotograma tarda mucho
 // (por ejemplo, al volver de otra pestaña), no se ejecutan cientos de pasos.
 const LIMITE_ACUMULADO = 0.25;
 
-export function iniciarBucle(actualizar: Actualizar, dibujar: Dibujar): void {
+export function iniciarBucle(
+  actualizar: Actualizar,
+  dibujar: Dibujar,
+  alPaso?: AlPaso,
+): void {
   let anterior = performance.now() / 1000;
   let acumulado = 0;
 
@@ -35,6 +40,9 @@ export function iniciarBucle(actualizar: Actualizar, dibujar: Dibujar): void {
     }
 
     while (acumulado >= PASO_FIJO) {
+      if (alPaso) {
+        alPaso();
+      }
       actualizar(PASO_FIJO);
       acumulado -= PASO_FIJO;
     }
