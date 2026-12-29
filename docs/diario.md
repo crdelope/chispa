@@ -245,3 +245,30 @@ git push
 - Las 48 nubes eran el mismo óvalo y se veían raras: hice cada nube con tres óvalos al azar, sin perder la llamada única (144 instancias, 37 llamadas en total).
 - No había nubes por encima, pero una nube justo encima taparía la cámara del juego: las puse altas y lejos, fuera de la órbita de la cámara.
 - Vistas desde abajo, algunas nubes salen muy oscuras, por la luz de relleno gris que viene de abajo. Desde la cámara del juego casi no se ve.
+
+## Paso 6 · La luz (29 dic 2026)
+
+**Qué hice:** con el Prompt 10, OpenCode ajustó la luz en `src/mundo/escena.ts`: el sol ahora cubre con sus sombras toda la azotea, desaparecieron las ondas del suelo, la luz de relleno es más suave y hay un mapa de entorno para que lo metálico refleje algo.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "La luz: sol que cubre la azotea, sin acné de sombra, relleno suave y mapa de entorno (sesión 2, paso 6)"
+git push
+```
+
+**Qué aprendí:** el sol calcula sus sombras solo dentro de una zona (su cámara de sombras): si la zona es pequeña, las sombras se cortan en los bordes, y si es grande, hace falta un mapa de sombras con más resolución. El «acné de sombra» son ondas que salen cuando una superficie se hace sombra a sí misma, y se corrige alejando un poco la sombra con `shadow.bias` y `shadow.normalBias`. Si la luz de relleno es muy fuerte, tapa las sombras: menos relleno y más sol. El mapa de entorno es una «foto» invisible de alrededor que da reflejos a lo metálico, pero también ilumina, por eso se controla con `environmentIntensity`.
+
+**Problemas y cómo los resolví:**
+- El mapa de entorno puede aclarar las sombras: lo dejé en `environmentIntensity = 0.4` desde el principio.
+
+## Paso 7 · Créditos (29 dic 2026)
+
+**Qué hice:** escribí `CREDITOS.md` en la raíz del proyecto: lo que he hecho yo (la azotea, las texturas, el cielo y las nubes, todo generado con código) y las librerías y herramientas que uso, con su licencia.
+
+**Qué aprendí:** cada cosa que usa un juego tiene un autor y una licencia, que dice cómo se puede usar. Hay que llevar la lista desde el principio, no al final. Como mis texturas y mi escenario se generan con código, no tengo que dar créditos de imágenes ni de modelos descargados.
+
+## Fin de la sesión 2
+
+Cierro la sesión con la etiqueta `sesion-02`. Resultado: mi azotea flotante completa, con losas, cielo con degradado, niebla y 48 nubes, y la cámara dando vueltas alrededor. Comprobaciones: el panel marca 37 llamadas de dibujo y 13 580 triángulos (el presupuesto es de 200 y 300 000). Cambié `ALTO_TORRE` en el guion, lo volví a ejecutar y la torre creció sin abrir Blender.
