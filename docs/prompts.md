@@ -207,3 +207,26 @@ Texto redactado con ayuda de Claude
 **Resultado:** bien. Se ve la azotea entera girando y la consola dice: apariciones 8, chispa 1, turbos 4, muelles 3, ascensor 2. En el plan iba a usar top-level await y se lo cambié antes de build. Al final borró con `Remove-Item` un fichero temporal suyo: añadí en `opencode.json` las reglas `"Remove-Item *": "deny"` y `"del *": "deny"`, porque `"rm *"` no cubre esas órdenes. En el suelo se ven ondas de «acné de sombra»: lo arreglaré en el paso 6.
 **Commit:** Carga la azotea GLB y sus marcas por userData; cámara que gira sola (sesión 2, paso 3).
 
+### Prompt 8 · Texturas de losas en canvas (sesión 2, paso 4) (29 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/mundo/azotea.ts y @herramientas/blender/azotea.py.
+>El suelo de la azotea se ve plano.
+>Crea src/mundo/texturas.ts que genere con un <canvas> una textura de losas de hormigón de 2 m de lado, con su mapa de color, su mapa de normales y su mapa de rugosidad, los tres sacados del mismo dibujo (las juntas, hundidas y sin brillo).
+>Ten en cuenta que en el guion de Blender 1 unidad de UV son 4 m: ajusta la repetición de la textura para que cada losa mida 2 m.
+>En src/mundo/azotea.ts aplica la textura a los materiales de las superficies por donde se anda (cubierta, tarima, terrazas, rampas, isla y puente). Busca en el guion cómo se llaman esos materiales.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame qué materiales vas a texturizar y cómo vas a dibujar las tres capas.
+
+**Orden para ejecutarlo (en build):**
+>Hazlo.
+
+**Qué hizo:** creó `src/mundo/texturas.ts`, que dibuja en un canvas de 256 × 256 un mapa de altura de una losa de 2 m y saca de él los mapas de color, normales y rugosidad. En `src/mundo/azotea.ts` los aplica a los materiales Cubierta, Tarima, Terraza, Rampa, Isla y Puente, conservando su color. Repite la textura 2 × 2 porque 1 unidad de UV son 4 m. Lo comprobó con `npm run build` y con la captura.
+**Lo que revisé en el diff:** que buscara los materiales por su nombre en el guion, que usara `RepeatWrapping` con `repeat.set(2, 2)` y que la textura de color fuera `SRGBColorSpace`. Acepté con «Allow once».
+**Resultado:** bien. Se ven las losas con sus juntas en todas las superficies por donde se anda, y cada losa mide más o menos lo que una caja y media.
+**Commit:** Texturas de losas en canvas: color, normales y rugosidad (sesión 2, paso 4).
+

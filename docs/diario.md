@@ -209,3 +209,20 @@ git push
 - La regla `"rm *": "deny"` no impide borrar con `Remove-Item` ni con `del`: añadí esas dos reglas en `opencode.json` y reinicié OpenCode para que las lea.
 - En el suelo salen unas ondas: es el «acné de sombra», cuando una superficie se hace sombra a sí misma. Se arregla con `shadow.bias` en el paso 6.
 - Big Pickle no puede ver imágenes: las capturas las reviso yo.
+
+## Paso 4 · Texturas sin descargar nada (29 dic 2026)
+
+**Qué hice:** con el Prompt 8, OpenCode creó `src/mundo/texturas.ts`, que dibuja con código unas losas de hormigón en un canvas, y las aplicó a las superficies por donde se anda. Ahora el suelo tiene losas con juntas, en vez de un gris liso.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "Texturas de losas en canvas: color, normales y rugosidad (sesión 2, paso 4)"
+git push
+```
+
+**Qué aprendí:** una textura es una imagen que se pega sobre una malla, y las coordenadas UV dicen dónde va cada punto de la imagen. Del mismo dibujo salen tres capas: el mapa de color (cómo se ve), el mapa de normales (un relieve falso, para que la luz reaccione como si las juntas estuvieran hundidas) y el mapa de rugosidad (qué brilla y qué no). Todo sale de un mapa de altura, donde lo claro está alto y lo oscuro bajo. Como la textura se dibuja con código, no hay que descargar ninguna imagen ni apuntar su licencia.
+
+**Problemas y cómo los resolví:**
+- Para que OpenCode leyera las reglas nuevas de `opencode.json`, no bastaba con `/new`: tuve que cerrarlo con Ctrl + C y volver a abrirlo.
