@@ -419,4 +419,52 @@ Texto redactado con ayuda de Claude
 **Qué hizo:** creó `src/mundo/camara.ts` con una cámara en tercera persona que gira con el ratón, Q/E y el stick, tiene la inclinación limitada y sigue al robot con un suavizado que va igual a cualquier fps (`1 - Math.exp(-CAMARA_SUAVIZADO * paso)`). Quitó los OrbitControls y puso todos los números de la cámara en `src/config.ts`. En la corrección vio que la cámara estaba bien y que el fallo era del robot: medía casi 5,9 m porque la altura se calculaba solo con las manos. Ahora `ajustarAltura` usa todos los vértices con los huesos aplicados, y mide 1,792 m.
 **Lo que revisé en el diff:** los números de la cámara en config.ts, los límites de la inclinación y que el suavizado no dependiera de los fps. Acepté con «Allow once».
 **Resultado:** bien, después de la corrección. Yo veía el robot enorme desde el paso 2, pero me fié de la medida del agente (1,800 m). La primera vez tardó 34 minutos porque la captura con SwiftShader se quedaba colgada y la CPU iba al máximo: en la corrección le pedí que no la usara.
-**Commit:** Cámara en tercera persona con números en config.ts; corrige la altura del robot (sesión 3, pasos 5 y 6)
+**Commit:** Cámara en tercera persona con números en config.ts; corrige la altura del robot (sesión 3, pasos 5 y 6).
+
+# Sesión 4 · Físicas y reglas
+
+### Prompt 16 · El mundo físico con Rapier (sesión 4, paso 1) (30 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/config.ts, @src/main.ts, @src/mundo/azotea.ts y @src/jugador/control.ts.
+>Añade Rapier (@dimforge/rapier3d-compat, que lleva el WASM dentro y funciona bien con Vite). Antes de instalarlo, dime qué vas a instalar.
+>Crea src/fisica/mundo.ts:
+>- Funde todas las mallas de la azotea con userData.colision en un solo collider trimesh estático.
+>- El robot es una cápsula cinemática de unos 1,8 m de alto, movida con KinematicCharacterController (autostep de 0,35 m y snap-to-ground).
+>Cambia src/jugador/control.ts para que el robot se mueva con ese controlador en lugar del suelo imaginario. Ojo: el autostep de Rapier deja de funcionar si en el mismo movimiento se le pide caer mucho; en el suelo basta con -0,02 por paso.
+>Si el robot cae por debajo de y = -20, que vuelva a su punto de aparición.
+>El ascensor de momento no se mueve: lo haremos después.
+>Pon los números nuevos (alto y radio de la cápsula, autostep, altura de caída) en src/config.ts.
+>No hagas la captura con herramientas/captura.mjs, porque con SwiftShader se queda colgada: con npm run build basta, y lo compruebo yo en el navegador.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a instalar, qué vas a escribir en cada fichero y qué valores vas a usar.
+
+**Cambios al pasar a build:**
+>Hazlo, con dos cambios:
+>1. No llames a world.step() dentro de mover(): llámalo una sola vez por paso de lógica desde main.ts, porque en el paso 5 habrá varios robots y cada uno llamará a mover().
+>2. Para el trimesh, junta solo las posiciones y los índices de las mallas, no todos sus atributos, para que mergeGeometries no falle si alguna pieza tiene atributos distintos.
+
+**Corrección 1 (el ratón):**
+>Las físicas funcionan bien (choca, sube rampas y se cae), pero hay un problema de rendimiento: sin tocar el ratón va a 60 fps, y al hacer clic y mover la cámara con el ratón capturado baja a unos 11 fps. Pasa igual en Firefox y en Chrome, así que es del código. Revisa el manejador de mousemove de src/nucleo/entrada.ts y lo que haga la cámara con el ratón: el mousemove solo debería sumar movementX y movementY, y la cámara y las físicas deberían usarlos una vez por paso de lógica. Comprueba también que no se creen objetos nuevos (Vector3, controladores, colliders) en cada evento ni en cada paso. No hagas la captura: con npm run build basta, y lo pruebo yo.
+
+**Corrección 2 (medir):**
+>Sigue bajando a unos 11 fps al mover la cámara, sobre todo si el robot salta, y tarda un rato en recuperarse. Antes de cambiar nada más, quiero medirlo: añade al panel de F3 cuántos milisegundos tarda la lógica (física incluida) en cada fotograma, cuántos milisegundos tarda el dibujo y cuántos pasos de lógica se hacen en cada fotograma. Usa performance.now(). No hagas la captura: con npm run build basta, y lo pruebo yo.
+
+**Corrección 3 (aligerar el dibujo):**
+>La medición dice que la lógica va bien (unos 0,6 ms) y que el dibujo sube hasta casi 100 ms al mover la cámara: la gráfica no da abasto. Añade en src/config.ts tres ajustes de rendimiento y úsalos en src/mundo/escena.ts:
+>- PIXEL_RATIO_MAX = 1: el renderer usa Math.min(window.devicePixelRatio, PIXEL_RATIO_MAX).
+>- SOMBRAS_SUAVES = false: si es false, usa PCFShadowMap en lugar de PCFSoftShadowMap.
+>- TAMANO_MAPA_SOMBRAS = 1024.
+>No toques nada más. No hagas la captura: con npm run build basta, y lo pruebo yo.
+
+**Corrección 4 (buscar una fuga):**
+>Después de un rato jugando, el dibujo vuelve a subir hasta 150 ms. Añade al panel de F3 renderer.info.memory.geometries y renderer.info.memory.textures, para ver si crecen con el tiempo (una fuga de memoria). No cambies nada más. No hagas la captura: con npm run build basta, y lo pruebo yo.
+
+**Qué hizo:** instaló @dimforge/rapier3d-compat y creó `src/fisica/mundo.ts`: junta las posiciones e índices de todas las mallas con `colision` en un solo collider trimesh estático, y el robot es una cápsula cinemática de 1,8 m (halfHeight 0,55 y radio 0,35) movida con KinematicCharacterController (autostep 0,35 m y snap-to-ground). `world.step()` se llama una vez por paso desde `main.ts`. En `control.ts`, el robot baja -0,02 por paso en el suelo, para que funcione el autostep, y si cae por debajo de y = -20 vuelve a su punto de aparición. Después: el ratón solo suma el movimiento y se reutilizan los objetos; el panel de F3 mide la lógica, el dibujo, los pasos por fotograma, las geometrías y las texturas; y en `config.ts` hay tres ajustes de rendimiento (PIXEL_RATIO_MAX, SOMBRAS_SUAVES y TAMANO_MAPA_SOMBRAS).
+**Lo que revisé en el diff:** que la cápsula midiera 1,8 m, que `world.step()` fuera una vez por paso y que el trimesh usara solo posiciones e índices. Acepté con «Allow once».
+**Resultado:** las físicas funcionan: el robot choca con las cajas y los muretes, sube la tarima y las rampas, se cae por el borde y vuelve a aparecer. Al mover la cámara los fps bajaban a unos 11. Midiendo vi que la lógica tarda menos de 1 ms y que lo que se dispara es el dibujo (hasta 100-150 ms), y que no hay fuga de memoria. Los ajustes de rendimiento lo mejoran, pero después de un rato vuelve a fallar: lo más probable es que el portátil se caliente y baje la velocidad de la gráfica.
+**Commit:** Físicas con Rapier: trimesh del escenario y cápsula con KinematicCharacterController; ajustes y medición de rendimiento (sesión 4, paso 1).

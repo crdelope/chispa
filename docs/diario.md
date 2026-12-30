@@ -366,3 +366,26 @@ git push
 ## Fin de la sesión 3
 
 Cierro la sesión con la etiqueta `sesion-03`. Resultado: un robot que corre y salta por la azotea con la cámara detrás. Todavía atraviesa las paredes: las físicas son de la sesión 4. Comprobaciones: en diagonal corre igual de rápido que en recto, y al soltar las teclas frena en un instante, no en seco.
+
+# Sesión 4 · Físicas y reglas
+
+## Paso 1 · El mundo físico (30 dic 2026)
+
+**Qué hice:** con el Prompt 16, OpenCode añadió Rapier, el motor de físicas. Todas las piezas de la azotea con `colision` forman un solo collider de malla de triángulos, y el robot es una cápsula movida por el controlador de personaje de Rapier. Ahora el robot choca con las cosas, sube la tarima y las rampas, se cae por el borde y vuelve a su punto de aparición. Después tuve un problema de rendimiento y lo investigué midiendo.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add package.json package-lock.json src
+git commit -m "Físicas con Rapier: trimesh del escenario y cápsula con KinematicCharacterController; ajustes y medición de rendimiento (sesión 4, paso 1)"
+git push
+```
+
+**Qué aprendí:** un motor de físicas tiene tres clases de cuerpos: estáticos (el escenario, que nunca se mueve), dinámicos (los mueve la gravedad) y cinemáticos (los mueve mi código, como el robot y el ascensor). Las físicas no chocan con lo que se ve, sino con una forma que yo elijo: el escenario es una malla de triángulos exacta, y el robot, una cápsula, que es redonda por abajo y sube escalones sin engancharse. El controlador de personaje sube escalones de hasta 0,35 m (por eso la tarima mide 0,3 m), pero deja de hacerlo si en el mismo movimiento se le pide caer mucho. El mundo físico avanza con `world.step()`, una sola vez por paso, aunque haya varios robots. Y lo más importante de hoy: antes de cambiar código por un problema de rendimiento, hay que medir. El panel de F3 me dijo que la lógica tardaba menos de 1 ms y que lo que se disparaba era el dibujo.
+
+**Problemas y cómo los resolví:**
+- Al mover la cámara con el ratón, los fps bajaban de 60 a unos 11. Primero pensamos que era el código del ratón y lo revisamos, pero siguió igual (también en Chrome).
+- Añadí al panel cuánto tarda la lógica y cuánto el dibujo: la lógica iba bien y el dibujo llegaba a 100 ms. La gráfica no daba abasto.
+- Bajé la resolución interna (`PIXEL_RATIO_MAX = 1`), quité las sombras suaves y puse el mapa de sombras a 1024. Mejoró un rato, pero luego volvió a fallar (hasta 150 ms).
+- Añadí al panel las geometrías y texturas cargadas: no crecen, así que no hay fuga de memoria. Lo más probable es que el portátil se caliente y baje la velocidad de la gráfica. Para probar: jugar con el cargador enchufado y en modo de máximo rendimiento.
+
