@@ -1,3 +1,9 @@
+import {
+  CAMARA_SENSIBILIDAD_RATON,
+  CAMARA_VELOCIDAD_QE,
+  CAMARA_VELOCIDAD_STICK,
+} from "../config";
+
 export interface Entrada {
   mover: { x: number; z: number };
   girarCamara: number;
@@ -7,14 +13,11 @@ export interface Entrada {
 }
 
 export interface ControlEntrada {
-  leer: () => Entrada;
+  leer: (paso: number) => Entrada;
   consumirPulsaciones: () => void;
 }
 
 const ZONA_MUERTA_MANDO = 0.2;
-const SENSIBILIDAD_RATON = 0.002;
-const SENSIBILIDAD_TECLA_CAMARA = 0.04;
-const SENSIBILIDAD_MANDO_CAMARA = 0.04;
 
 function aplicarZonaMuerta(valor: number): number {
   if (!Number.isFinite(valor)) {
@@ -92,7 +95,7 @@ export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
   window.addEventListener("mousemove", alMoverRaton);
   canvas.addEventListener("click", alHacerClic);
 
-  function leer(): Entrada {
+  function leer(paso: number): Entrada {
     // Movimiento por teclado (WASD y flechas).
     let x = 0;
     let z = 0;
@@ -118,21 +121,23 @@ export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
 
     const mover = normalizarDiagonal(x, z);
 
-    // Cámara: teclas Q/E, ratón y stick derecho del mando.
+    // La entrada ya devuelve incrementos angulares para este paso de lógica.
     let girarCamara = 0;
     let inclinarCamara = 0;
     if (teclasPulsadas.has("KeyQ")) {
-      girarCamara -= SENSIBILIDAD_TECLA_CAMARA;
+      girarCamara -= CAMARA_VELOCIDAD_QE * paso;
     }
     if (teclasPulsadas.has("KeyE")) {
-      girarCamara += SENSIBILIDAD_TECLA_CAMARA;
+      girarCamara += CAMARA_VELOCIDAD_QE * paso;
     }
-    girarCamara += ratonDx * SENSIBILIDAD_RATON;
-    inclinarCamara += ratonDy * SENSIBILIDAD_RATON;
+    girarCamara += ratonDx * CAMARA_SENSIBILIDAD_RATON;
+    inclinarCamara += ratonDy * CAMARA_SENSIBILIDAD_RATON;
 
     if (mando) {
-      girarCamara += aplicarZonaMuerta(mando.axes[2] ?? 0) * SENSIBILIDAD_MANDO_CAMARA;
-      inclinarCamara += aplicarZonaMuerta(mando.axes[3] ?? 0) * SENSIBILIDAD_MANDO_CAMARA;
+      girarCamara +=
+        aplicarZonaMuerta(mando.axes[2] ?? 0) * CAMARA_VELOCIDAD_STICK * paso;
+      inclinarCamara +=
+        aplicarZonaMuerta(mando.axes[3] ?? 0) * CAMARA_VELOCIDAD_STICK * paso;
     }
 
     // Botones del mando: A (0) salta, X (2) embiste. Solo en el flanco de pulsación.

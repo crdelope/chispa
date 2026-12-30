@@ -43,21 +43,27 @@ function ajustarAltura(modelo: THREE.Object3D): void {
   const inversaModelo = new THREE.Matrix4().copy(modelo.matrixWorld).invert();
   const relativa = new THREE.Matrix4();
   const caja = new THREE.Box3();
+  const vertice = new THREE.Vector3();
 
   modelo.traverse((nodo) => {
-    const malla = nodo as THREE.SkinnedMesh;
-    if (!malla.isSkinnedMesh) {
+    const malla = nodo as THREE.Mesh;
+    if (!malla.isMesh) {
       return;
     }
 
-    malla.skeleton.update();
-    malla.computeBoundingBox();
-    if (!malla.boundingBox) {
-      return;
+    const skinned = malla as THREE.SkinnedMesh;
+    if (skinned.isSkinnedMesh) {
+      skinned.skeleton.update();
     }
 
     relativa.multiplyMatrices(inversaModelo, malla.matrixWorld);
-    caja.union(malla.boundingBox.clone().applyMatrix4(relativa));
+    const posiciones = malla.geometry.getAttribute("position");
+    for (let i = 0; i < posiciones.count; i += 1) {
+      // getVertexPosition aplica los huesos cuando la malla es skinned.
+      malla.getVertexPosition(i, vertice);
+      vertice.applyMatrix4(relativa);
+      caja.expandByPoint(vertice);
+    }
   });
 
   const altura = caja.max.y - caja.min.y;
