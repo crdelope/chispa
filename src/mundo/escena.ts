@@ -58,8 +58,6 @@ export function crearEscena(contenedor: HTMLElement): Escena {
 
   const controles = new OrbitControls(camara, renderer.domElement);
   controles.target.set(0, 0, 0);
-  // La cámara da vueltas sola para ver la azotea desde todos los lados.
-  controles.autoRotate = true;
   controles.update();
 
   window.addEventListener("resize", () => {

@@ -1,0 +1,9 @@
+export const SUELO_Y = 0;
+export const VELOCIDAD_MAXIMA = 6;
+export const ACELERACION = 24;
+export const FRENADA = 30;
+export const VELOCIDAD_GIRO = 10;
+export const FUERZA_SALTO = 7;
+export const GRAVEDAD = 20;
+export const UMBRAL_ANDAR = 0.4;
+export const UMBRAL_CORRER = 4.5;
