@@ -2,16 +2,18 @@ import * as THREE from "three";
 import type { Entrada } from "../nucleo/entrada";
 import {
   ACELERACION,
+  ALTURA_CAIDA,
+  DESCENSO_SUELO,
   FRENADA,
   FUERZA_SALTO,
   GRAVEDAD,
-  SUELO_Y,
   UMBRAL_ANDAR,
   UMBRAL_CORRER,
   VELOCIDAD_GIRO,
   VELOCIDAD_MAXIMA,
 } from "../config";
 import type { Personaje } from "./personaje";
+import type { CuerpoPersonaje } from "../fisica/mundo";
 
 export interface ControlRobot {
   actualizar: (entrada: Entrada, paso: number) => void;
@@ -31,7 +33,12 @@ function normalizarAngulo(angulo: number): number {
   return Math.atan2(Math.sin(angulo), Math.cos(angulo));
 }
 
-export function crearControl(robot: Personaje, camara: THREE.Camera): ControlRobot {
+export function crearControl(
+  robot: Personaje,
+  camara: THREE.Camera,
+  cuerpo: CuerpoPersonaje,
+  puntoAparicion: THREE.Vector3,
+): ControlRobot {
   const velocidad = new THREE.Vector2();
   const adelante = new THREE.Vector3();
   const derecha = new THREE.Vector3();
@@ -64,25 +71,31 @@ export function crearControl(robot: Personaje, camara: THREE.Camera): ControlRob
     velocidad.x = acercar(velocidad.x, destino.x * VELOCIDAD_MAXIMA, pasoVelocidad);
     velocidad.y = acercar(velocidad.y, destino.z * VELOCIDAD_MAXIMA, pasoVelocidad);
 
-    const objeto = robot.objeto;
-    objeto.position.x += velocidad.x * paso;
-    objeto.position.z += velocidad.y * paso;
-
-    if (enSuelo) {
-      objeto.position.y = SUELO_Y;
-    }
     if (entrada.saltar && enSuelo) {
       velocidadY = FUERZA_SALTO;
       enSuelo = false;
     }
     if (!enSuelo) {
       velocidadY -= GRAVEDAD * paso;
-      objeto.position.y += velocidadY * paso;
-      if (objeto.position.y <= SUELO_Y) {
-        objeto.position.y = SUELO_Y;
-        velocidadY = 0;
-        enSuelo = true;
-      }
+    }
+
+    // En el suelo se pide un descenso pequeño para que el autostep y el snap funcionen.
+    const desplazamientoY = enSuelo ? -DESCENSO_SUELO : velocidadY * paso;
+    const resultado = cuerpo.mover(velocidad.x * paso, desplazamientoY, velocidad.y * paso);
+
+    const objeto = robot.objeto;
+    objeto.position.set(resultado.x, resultado.y, resultado.z);
+    enSuelo = resultado.enSuelo;
+    if (enSuelo && velocidadY < 0) {
+      velocidadY = 0;
+    }
+
+    if (objeto.position.y < ALTURA_CAIDA) {
+      cuerpo.reaparecer(puntoAparicion);
+      objeto.position.copy(puntoAparicion);
+      velocidad.set(0, 0);
+      velocidadY = 0;
+      enSuelo = true;
     }
 
     const rapidez = velocidad.length();

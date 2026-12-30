@@ -1,5 +1,10 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import {
+  PIXEL_RATIO_MAX,
+  SOMBRAS_SUAVES,
+  TAMANO_MAPA_SOMBRAS,
+} from "../config";
 
 export interface Escena {
   renderer: THREE.WebGLRenderer;
@@ -9,10 +14,12 @@ export interface Escena {
 
 export function crearEscena(contenedor: HTMLElement): Escena {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO_MAX));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = SOMBRAS_SUAVES
+    ? THREE.PCFSoftShadowMap
+    : THREE.PCFShadowMap;
   contenedor.appendChild(renderer.domElement);
 
   const escena = new THREE.Scene();
@@ -36,7 +43,7 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   const sol = new THREE.DirectionalLight(0xffffff, 1.5);
   sol.position.set(10, 20, 10);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.mapSize.set(TAMANO_MAPA_SOMBRAS, TAMANO_MAPA_SOMBRAS);
   sol.shadow.camera.near = 1;
   sol.shadow.camera.far = 70;
   sol.shadow.camera.left = -22;

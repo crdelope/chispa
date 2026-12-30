@@ -38,16 +38,16 @@ function leerMando(): Gamepad | null {
   return null;
 }
 
-function normalizarDiagonal(x: number, z: number): { x: number; z: number } {
-  const longitud = Math.hypot(x, z);
-  if (longitud > 1) {
-    return { x: x / longitud, z: z / longitud };
-  }
-  return { x, z };
-}
-
 export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
   const teclasPulsadas = new Set<string>();
+  const entrada: Entrada = {
+    mover: { x: 0, z: 0 },
+    girarCamara: 0,
+    inclinarCamara: 0,
+    saltar: false,
+    embestir: false,
+  };
+  let punteroCapturado = document.pointerLockElement === canvas;
   let ratonDx = 0;
   let ratonDy = 0;
   let saltarPendiente = false;
@@ -73,8 +73,12 @@ export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
     teclasPulsadas.delete(evento.code);
   }
 
+  function alCambiarPuntero(): void {
+    punteroCapturado = document.pointerLockElement === canvas;
+  }
+
   function alMoverRaton(evento: MouseEvent): void {
-    if (document.pointerLockElement !== canvas) {
+    if (!punteroCapturado) {
       return;
     }
     ratonDx += evento.movementX;
@@ -82,7 +86,7 @@ export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
   }
 
   function alHacerClic(): void {
-    if (document.pointerLockElement !== canvas) {
+    if (!punteroCapturado) {
       void canvas.requestPointerLock();
       return;
     }
@@ -92,7 +96,8 @@ export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
 
   window.addEventListener("keydown", alPulsarTecla);
   window.addEventListener("keyup", alSoltarTecla);
-  window.addEventListener("mousemove", alMoverRaton);
+  window.addEventListener("mousemove", alMoverRaton, { passive: true });
+  document.addEventListener("pointerlockchange", alCambiarPuntero);
   canvas.addEventListener("click", alHacerClic);
 
   function leer(paso: number): Entrada {
@@ -119,7 +124,13 @@ export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
       z += aplicarZonaMuerta(mando.axes[1] ?? 0);
     }
 
-    const mover = normalizarDiagonal(x, z);
+    const longitud = Math.hypot(x, z);
+    if (longitud > 1) {
+      x /= longitud;
+      z /= longitud;
+    }
+    entrada.mover.x = x;
+    entrada.mover.z = z;
 
     // La entrada ya devuelve incrementos angulares para este paso de lógica.
     let girarCamara = 0;
@@ -139,6 +150,8 @@ export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
       inclinarCamara +=
         aplicarZonaMuerta(mando.axes[3] ?? 0) * CAMARA_VELOCIDAD_STICK * paso;
     }
+    entrada.girarCamara = girarCamara;
+    entrada.inclinarCamara = inclinarCamara;
 
     // Botones del mando: A (0) salta, X (2) embiste. Solo en el flanco de pulsación.
     let saltar = saltarPendiente;
@@ -158,8 +171,10 @@ export function crearEntrada(canvas: HTMLCanvasElement): ControlEntrada {
       saltoMandoAnterior = false;
       embestirMandoAnterior = false;
     }
+    entrada.saltar = saltar;
+    entrada.embestir = embestir;
 
-    return { mover, girarCamara, inclinarCamara, saltar, embestir };
+    return entrada;
   }
 
   function consumirPulsaciones(): void {

@@ -1,4 +1,5 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import * as THREE from "three";
 import { crearEscena } from "./mundo/escena";
 import { cargarAzotea } from "./mundo/azotea";
 import { anadirCielo } from "./mundo/cielo";
@@ -8,6 +9,7 @@ import { crearControl } from "./jugador/control";
 import { iniciarBucle } from "./nucleo/bucle";
 import { crearContadorFps } from "./nucleo/fps";
 import { crearEntrada } from "./nucleo/entrada";
+import { crearMundoFisico } from "./fisica/mundo";
 
 async function iniciar(): Promise<void> {
   const contenedor = document.querySelector<HTMLElement>("#app");
@@ -20,20 +22,21 @@ async function iniciar(): Promise<void> {
 
   anadirCielo(escena);
   const marcas = await cargarAzotea(escena);
+  const mundoFisico = await crearMundoFisico(escena);
 
   const cargador = new GLTFLoader();
   const gltfRobot = await cargador.loadAsync(
     `${import.meta.env.BASE_URL}modelos/robot.glb`,
   );
   const robot = new Personaje(gltfRobot.scene, gltfRobot.animations, 0xff7b22);
-  if (marcas.apariciones.length > 0) {
-    robot.objeto.position.copy(marcas.apariciones[0]);
-  }
+  const puntoAparicion = marcas.apariciones[0]?.clone() ?? new THREE.Vector3();
+  robot.objeto.position.copy(puntoAparicion);
   escena.add(robot.objeto);
   robot.cambiarAnimacion("Idle");
 
+  const cuerpoRobot = mundoFisico.crearCuerpoPersonaje(puntoAparicion);
   const entrada = crearEntrada(renderer.domElement);
-  const control = crearControl(robot, camara);
+  const control = crearControl(robot, camara, cuerpoRobot, puntoAparicion);
   const controlCamara = crearCamara(camara, robot.objeto);
 
   iniciarBucle(
@@ -41,13 +44,16 @@ async function iniciar(): Promise<void> {
       const datosEntrada = entrada.leer(paso);
       controlCamara.actualizar(datosEntrada, paso);
       control.actualizar(datosEntrada, paso);
+      // Un solo paso de física por tick (aquí se moverán todos los robots).
+      mundoFisico.paso();
       entrada.consumirPulsaciones();
       robot.actualizar(paso);
     },
     () => {
       renderer.render(escena, camara);
-      marcarFotograma();
     },
+    undefined,
+    marcarFotograma,
   );
 }
 
