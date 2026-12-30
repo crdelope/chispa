@@ -345,3 +345,24 @@ git push
 - En plan, el agente me preguntó si conectaba ya la cámara al ratón y a Q/E. Le dije que no: la cámara es el paso 5 y allí cambiará entera, y así cada paso hace una sola cosa.
 - El robot atraviesa las cajas y puede andar por el aire fuera de la azotea: es normal, porque las físicas son de la sesión 4.
 
+## Pasos 5 y 6 · La cámara en tercera persona y los números juntos (30 dic 2026)
+
+**Qué hice:** con el Prompt 15, OpenCode creó `src/mundo/camara.ts`, una cámara que va detrás del robot y lo sigue con un poco de retardo. Gira alrededor del robot con el ratón, Q/E o el stick, y W siempre va hacia donde miro. Quitó los OrbitControls y puso todos los números de la cámara en `src/config.ts`, junto a los del movimiento (eso es el paso 6).
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "Cámara en tercera persona con números en config.ts; corrige la altura del robot (sesión 3, pasos 5 y 6)"
+git push
+```
+
+**Qué aprendí:** una cámara en tercera persona se describe con dos ángulos (cuánto gira alrededor del robot y cuánto se inclina) y una distancia, y la inclinación se limita para que no pase por debajo del suelo. Para que siga al robot con suavidad sin depender de los fps, se usa `1 - Math.exp(-suavizado * paso)`: con la misma fórmula va igual a 30 que a 144 fps. Con todos los números en `config.ts`, para cambiar cómo se siente el juego basta con tocar un número.
+
+**Problemas y cómo los resolví:**
+- La primera vez el agente tardó 34 minutos: la captura con SwiftShader se quedaba colgada y la CPU iba al máximo. En la corrección le pedí que no la usara y lo comprobé yo en el navegador.
+- El robot se veía enorme, como si la cámara estuviera muy cerca. La cámara estaba bien: el robot medía casi 5,9 m, porque su altura se calculaba solo con las manos. Ahora se mide con todos los vértices y los huesos, y mide 1,792 m. Yo lo veía grande desde el paso 2, pero me fié de la medida que dio el agente. Lección: lo que veo al probar el juego vale más que lo que dice el agente, y una cuenta sencilla (cuánto debería ocupar en la pantalla) sirve para comprobarlo.
+
+## Fin de la sesión 3
+
+Cierro la sesión con la etiqueta `sesion-03`. Resultado: un robot que corre y salta por la azotea con la cámara detrás. Todavía atraviesa las paredes: las físicas son de la sesión 4. Comprobaciones: en diagonal corre igual de rápido que en recto, y al soltar las teclas frena en un instante, no en seco.
