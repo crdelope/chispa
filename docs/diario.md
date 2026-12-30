@@ -326,3 +326,22 @@ git push
 **Problemas y cómo los resolví:**
 - Al probarlo, el ratón y Q/E funcionaban, pero `mover` salía siempre a 0 al pulsar WASD. Era un «mando fantasma»: Windows anunciaba un mando que no estaba conectado, y su stick a 0 pisaba el teclado. Se lo expliqué al agente y ahora solo lee un mando conectado de verdad.
 - La consola me engañaba: al desplegar un objeto, enseña cómo está en ese momento, no cómo estaba cuando se escribió. Se arregla escribiéndolo como texto con `JSON.stringify`.
+
+## Paso 4 · El movimiento (30 dic 2026)
+
+**Qué hice:** con el Prompt 14, OpenCode creó `src/jugador/control.ts`, el motor del robot, y `src/config.ts`, con todos los números del movimiento. Ahora llevo el robot por la azotea con WASD o las flechas: arranca y frena con suavidad, salta con Espacio, se gira hacia donde va y cambia de animación solo. La cámara se queda quieta hasta el paso 5.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "Movimiento del robot: aceleración, frenada, salto, gravedad y animación por estado (sesión 3, paso 4)"
+git push
+```
+
+**Qué aprendí:** lo que hace que un movimiento se sienta de juego son la aceleración y la frenada: el robot no arranca ni se para de golpe, sino que llega a su velocidad en 0,25 s y frena en 0,2 s. El salto es una velocidad hacia arriba que la gravedad va restando cada paso, y con 7 m/s y una gravedad de 20 llega a 1,22 m de alto. La animación la elige el estado del robot (parado, andando, corriendo o en el aire), no las teclas. Con todos los números en `config.ts`, ajustar cómo se siente el robot es cambiar un número.
+
+**Problemas y cómo los resolví:**
+- En plan, el agente me preguntó si conectaba ya la cámara al ratón y a Q/E. Le dije que no: la cámara es el paso 5 y allí cambiará entera, y así cada paso hace una sola cosa.
+- El robot atraviesa las cajas y puede andar por el aire fuera de la azotea: es normal, porque las físicas son de la sesión 4.
+

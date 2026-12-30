@@ -362,3 +362,33 @@ Texto redactado con ayuda de Claude
 **Lo que revisé en el diff:** la diagonal, que saltar y embestir fueran pulsaciones de un paso y que se ignoraran las repeticiones. Acepté con «Allow once».
 **Resultado:** al probarlo, el ratón y Q/E funcionaban, pero mover salía siempre a 0. La causa era un «mando fantasma» que Windows anunciaba sin estar conectado: su stick a 0 pisaba el teclado. Además, la consola enseña el objeto como está al desplegarlo, no como estaba al escribirlo. Corregido, todo funciona. Las teclas solo llegan después de hacer clic en el juego (la página necesita el foco).
 **Commit:** Entrada: teclado, ratón y mando en una sola estructura; ignora mandos fantasma (sesión 3, paso 3).
+
+### Prompt 14 · El movimiento del robot (sesión 3, paso 4) (30 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/main.ts, @src/nucleo/entrada.ts y @src/jugador/personaje.ts.
+>Crea src/jugador/control.ts con el motor del robot: lee la Entrada en cada paso de lógica y mueve el robot sobre un suelo imaginario a la altura 0 (las físicas llegan en la sesión 4, así que de momento atraviesa paredes y cajas).
+>- Aceleración e inercia: no arranca a tope de golpe y, al soltar las teclas, frena en un instante pero no en seco.
+>- En diagonal corre igual de rápido que en recto.
+>- Salto con la pulsación saltar, solo si está en el suelo, y gravedad que lo hace caer.
+>- El robot se gira suavemente hacia donde va.
+>- El movimiento es relativo a la cámara: W siempre es «hacia donde miras». Quita el autoRotate de la cámara.
+>- La animación la decide el estado: parado → Idle, moviéndose despacio → Walking, rápido → Running, en el aire → Jump.
+>Crea src/config.ts con todos los números del movimiento (velocidad, aceleración, frenada, giro, fuerza del salto y gravedad), para ajustarlos sin buscar por el código.
+>En src/main.ts quita las teclas 1-4 de prueba y la línea que escribe la entrada en la consola.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a escribir en cada fichero y qué valores vas a poner en config.ts.
+
+**Pregunta del agente en plan:** si conectaba ya girarCamara e inclinarCamara a la cámara. Elegí «Solo lo literal del prompt», porque la cámara es el paso 5 y allí cambiará entera.
+
+**Orden para ejecutarlo (en build):**
+>Hazlo.
+
+**Qué hizo:** creó `src/config.ts` con los números del movimiento (VELOCIDAD_MAXIMA 6 m/s, ACELERACION 24 m/s², FRENADA 30 m/s², VELOCIDAD_GIRO 10 rad/s, FUERZA_SALTO 7 m/s, GRAVEDAD 20 m/s², UMBRAL_ANDAR 0,4 y UMBRAL_CORRER 4,5 m/s) y `src/jugador/control.ts`, que mueve el robot sobre un suelo imaginario a la altura 0, relativo a la cámara, con salto, gravedad, giro suave y animación según su estado. Quitó el autoRotate, las teclas 1-4 de prueba y el registro de la entrada en la consola. Lo comprobó con `npm run build` y con la captura.
+**Lo que revisé en el diff:** los números de config.ts, que el salto solo funcionara en el suelo y que la animación dependiera del estado y no de las teclas. Acepté con «Allow once».
+**Resultado:** bien. El robot anda, frena, salta y se gira con fluidez, y cambia de animación solo. Todavía atraviesa las cajas y puede andar fuera de la azotea: las físicas son de la sesión 4.
+**Commit:** Movimiento del robot: aceleración, frenada, salto, gravedad y animación por estado (sesión 3, paso 4).
