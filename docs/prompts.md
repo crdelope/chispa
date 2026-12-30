@@ -392,3 +392,31 @@ Texto redactado con ayuda de Claude
 **Lo que revisé en el diff:** los números de config.ts, que el salto solo funcionara en el suelo y que la animación dependiera del estado y no de las teclas. Acepté con «Allow once».
 **Resultado:** bien. El robot anda, frena, salta y se gira con fluidez, y cambia de animación solo. Todavía atraviesa las cajas y puede andar fuera de la azotea: las físicas son de la sesión 4.
 **Commit:** Movimiento del robot: aceleración, frenada, salto, gravedad y animación por estado (sesión 3, paso 4).
+
+### Prompt 15 · La cámara en tercera persona (sesión 3, pasos 5 y 6) (30 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/config.ts, @src/main.ts, @src/mundo/escena.ts, @src/nucleo/entrada.ts y @src/jugador/control.ts.
+>Crea src/mundo/camara.ts con una cámara en tercera persona que vaya detrás del robot, un poco por encima, y lo siga:
+>- Gira alrededor del robot con girarCamara e inclinarCamara de la Entrada (ratón con el puntero capturado, Q/E y stick derecho). La inclinación tiene un mínimo y un máximo, para que no pase por debajo del suelo ni se ponga justo encima.
+>- Sigue al robot con un pequeño retardo, suavizado de forma que vaya igual a 30 fps que a 144 fps.
+>- El control del robot sigue usando la dirección de esta cámara, para que W siempre sea «hacia donde miras».
+>Quita los OrbitControls de src/mundo/escena.ts y de src/main.ts.
+>Pon todos los números de la cámara (distancia, altura, sensibilidad del ratón, velocidad de giro con Q/E y stick, inclinación mínima y máxima, y suavizado) en src/config.ts, junto a los del movimiento.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a escribir en cada fichero y qué valores vas a poner en config.ts.
+
+**Orden para ejecutarlo (en build):**
+>Hazlo.
+
+**Corrección después de probarlo (en build):**
+>La cámara está demasiado cerca: el robot ocupa casi toda la pantalla, como si estuviera a 1,5 o 2 m, y debería estar a CAMARA_DISTANCIA (6 m). Siempre está a la misma distancia, aunque gire la cámara. Revisa cómo se calcula la posición de la cámara en src/mundo/camara.ts y corrígelo. No hagas la captura con herramientas/captura.mjs, porque con SwiftShader se queda colgada: con npm run build basta, y lo compruebo yo en el navegador.
+
+**Qué hizo:** creó `src/mundo/camara.ts` con una cámara en tercera persona que gira con el ratón, Q/E y el stick, tiene la inclinación limitada y sigue al robot con un suavizado que va igual a cualquier fps (`1 - Math.exp(-CAMARA_SUAVIZADO * paso)`). Quitó los OrbitControls y puso todos los números de la cámara en `src/config.ts`. En la corrección vio que la cámara estaba bien y que el fallo era del robot: medía casi 5,9 m porque la altura se calculaba solo con las manos. Ahora `ajustarAltura` usa todos los vértices con los huesos aplicados, y mide 1,792 m.
+**Lo que revisé en el diff:** los números de la cámara en config.ts, los límites de la inclinación y que el suavizado no dependiera de los fps. Acepté con «Allow once».
+**Resultado:** bien, después de la corrección. Yo veía el robot enorme desde el paso 2, pero me fié de la medida del agente (1,800 m). La primera vez tardó 34 minutos porque la captura con SwiftShader se quedaba colgada y la CPU iba al máximo: en la corrección le pedí que no la usara.
+**Commit:** Cámara en tercera persona con números en config.ts; corrige la altura del robot (sesión 3, pasos 5 y 6)
