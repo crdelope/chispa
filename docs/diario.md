@@ -389,3 +389,24 @@ git push
 - Bajé la resolución interna (`PIXEL_RATIO_MAX = 1`), quité las sombras suaves y puse el mapa de sombras a 1024. Mejoró un rato, pero luego volvió a fallar (hasta 150 ms).
 - Añadí al panel las geometrías y texturas cargadas: no crecen, así que no hay fuga de memoria. Lo más probable es que el portátil se caliente y baje la velocidad de la gráfica. Para probar: jugar con el cargador enchufado y en modo de máximo rendimiento.
 
+## Extra · Publicar el juego en GitHub Pages (31 dic 2026)
+
+**Qué hice:** con el Prompt 17, OpenCode creó una receta de GitHub Actions (`.github/workflows/publicar.yml`) que, en cada `git push`, compila el juego y lo publica en GitHub Pages. Activé en GitHub Settings → Pages → Source: GitHub Actions. Ahora el juego está en https://crdelope.github.io/chispa/ y se puede jugar desde cualquier ordenador, sin instalar nada.
+
+**Órdenes:**
+```powershell
+git add .github docs/prompts.md
+git commit -m "Publica el juego en GitHub Pages con GitHub Actions"
+git push
+```
+
+**Qué aprendí:** GitHub Actions es una receta que GitHub sigue solo en un ordenador suyo cada vez que hago `git push`: descarga el proyecto, instala las librerías con `npm ci` (las versiones exactas de `package-lock.json`), compila con `npm run build` y publica la carpeta `dist`. Si el juego no compila, no se publica. El `base: "./"` de la sesión 1 es lo que hace que funcione en una subcarpeta como `/chispa/`. Hay que dar solo los permisos necesarios, como en `opencode.json`.
+
+**Problemas y cómo los resolví:**
+- Activé GitHub Pages antes del push, para que la primera publicación no fallara.
+- El agente me propuso dar a GitHub Actions permisos de escritura en todo el repositorio, pero no hacía falta: la receta ya pide sus propios permisos.
+
+**Prueba de rendimiento en otro ordenador:** con la dirección de GitHub Pages probé el juego en el ordenador del trabajo, que es más potente. Va a 60 fps y a veces baja a unos 45 fps, y casi no se nota. En mi portátil bajaba hasta 11 fps. Eso confirma que el problema del paso 1 era sobre todo la potencia de mi portátil, no un fallo del código. Las bajadas pequeñas son normales (la gráfica prepara cada cosa la primera vez que sale en pantalla, y el navegador limpia la memoria de vez en cuando), y el juego se aligerará en la sesión 7, juntando mallas.
+
+
+

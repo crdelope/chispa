@@ -483,7 +483,11 @@ Texto redactado con ayuda de Claude
 >Comentarios en español.
 >No cambies nada todavía: explícame qué vas a escribir en el fichero.
 
-**Qué hizo:** 
-**Lo que revisé en el diff:** 
-**Resultado:** 
-**Commit:**
+**Orden para ejecutarlo (en build):**
+>Hazlo.
+
+**Qué hizo:** comprobó las versiones actuales de las acciones de GitHub y creó `.github/workflows/publicar.yml`, con dos trabajos: `build` (checkout, setup-node con Node 24, npm ci, npm run build y upload-pages-artifact con la carpeta dist) y `deploy` (deploy-pages, solo si el build va bien). Los permisos son solo los justos: leer el repositorio y publicar en Pages.
+**Lo que revisé en el diff:** que se disparara con cada push a main, que publicara la carpeta dist y que los permisos fueran solo `contents: read`, `pages: write` e `id-token: write`. Acepté con «Allow once».
+**Resultado:** bien. Activé en GitHub Settings → Pages → Source: GitHub Actions antes del push, y la primera publicación salió en verde en 56 s. El juego está en https://crdelope.github.io/chispa/. El agente también me dijo que activara «Read and write permissions» en Settings → Actions, pero no lo hice: la receta ya pide sus propios permisos y no hace falta dar más.
+**Commit:** Publica el juego en GitHub Pages con GitHub Actions.
+
