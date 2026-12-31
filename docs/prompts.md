@@ -468,3 +468,22 @@ Texto redactado con ayuda de Claude
 **Lo que revisé en el diff:** que la cápsula midiera 1,8 m, que `world.step()` fuera una vez por paso y que el trimesh usara solo posiciones e índices. Acepté con «Allow once».
 **Resultado:** las físicas funcionan: el robot choca con las cajas y los muretes, sube la tarima y las rampas, se cae por el borde y vuelve a aparecer. Al mover la cámara los fps bajaban a unos 11. Midiendo vi que la lógica tarda menos de 1 ms y que lo que se dispara es el dibujo (hasta 100-150 ms), y que no hay fuga de memoria. Los ajustes de rendimiento lo mejoran, pero después de un rato vuelve a fallar: lo más probable es que el portátil se caliente y baje la velocidad de la gráfica.
 **Commit:** Físicas con Rapier: trimesh del escenario y cápsula con KinematicCharacterController; ajustes y medición de rendimiento (sesión 4, paso 1).
+
+### Prompt 17 · Publicar el juego en GitHub Pages (30 dic 2026)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @package.json y @vite.config.ts.
+>Quiero publicar el juego en GitHub Pages con GitHub Actions. Crea .github/workflows/publicar.yml que, en cada push a main, instale las dependencias con npm ci, ejecute npm run build y publique la carpeta dist en GitHub Pages con las acciones oficiales (actions/configure-pages, actions/upload-pages-artifact y actions/deploy-pages), en sus versiones actuales.
+>El repositorio es github.com/crdelope/chispa, y vite.config.ts ya tiene base: "./".
+>No hagas git push: lo hago yo. Dime también qué tengo que activar en la configuración del repositorio en GitHub.
+>Comentarios en español.
+>No cambies nada todavía: explícame qué vas a escribir en el fichero.
+
+**Qué hizo:** 
+**Lo que revisé en el diff:** 
+**Resultado:** 
+**Commit:**
