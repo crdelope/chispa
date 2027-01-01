@@ -4,9 +4,16 @@ import {
   ACELERACION,
   ALTURA_CAIDA,
   DESCENSO_SUELO,
+  EMBESTIDA_DURACION,
+  EMBESTIDA_RECARGA,
+  EMBESTIDA_VELOCIDAD,
   FRENADA,
   FUERZA_SALTO,
   GRAVEDAD,
+  MEMORIA_SALTO,
+  MUELLE_FUERZA,
+  MUELLE_RADIO,
+  TIEMPO_COYOTE,
   UMBRAL_ANDAR,
   UMBRAL_CORRER,
   VELOCIDAD_GIRO,
@@ -38,6 +45,7 @@ export function crearControl(
   camara: THREE.Camera,
   cuerpo: CuerpoPersonaje,
   puntoAparicion: THREE.Vector3,
+  muelles: THREE.Vector3[],
 ): ControlRobot {
   const velocidad = new THREE.Vector2();
   const adelante = new THREE.Vector3();
@@ -46,6 +54,10 @@ export function crearControl(
   let velocidadY = 0;
   let enSuelo = true;
   let angulo = robot.objeto.rotation.y;
+  let tiempoCoyote = 0;
+  let memoriaSalto = 0;
+  let tiempoEmbestida = 0;
+  let recargaEmbestida = 0;
 
   function actualizar(entrada: Entrada, paso: number): void {
     camara.getWorldDirection(adelante);
@@ -57,6 +69,18 @@ export function crearControl(
     }
     derecha.crossVectors(adelante, ARRIBA).normalize();
 
+    if (recargaEmbestida > 0) {
+      recargaEmbestida = Math.max(0, recargaEmbestida - paso);
+    }
+    if (entrada.embestir && tiempoEmbestida <= 0 && recargaEmbestida <= 0) {
+      tiempoEmbestida = EMBESTIDA_DURACION;
+      recargaEmbestida = EMBESTIDA_RECARGA;
+      // La embestida va hacia donde mira el robot.
+      velocidad.x = Math.sin(angulo) * EMBESTIDA_VELOCIDAD;
+      velocidad.y = Math.cos(angulo) * EMBESTIDA_VELOCIDAD;
+    }
+    const embistiendo = tiempoEmbestida > 0;
+
     // W (z = -1) avanza hacia donde mira la cámara y D (x = 1) va a la derecha.
     destino.set(0, 0, 0)
       .addScaledVector(adelante, -entrada.mover.z)
@@ -66,14 +90,30 @@ export function crearControl(
     }
 
     const hayMovimiento = entrada.mover.x !== 0 || entrada.mover.z !== 0;
-    const tasa = hayMovimiento ? ACELERACION : FRENADA;
-    const pasoVelocidad = tasa * paso;
-    velocidad.x = acercar(velocidad.x, destino.x * VELOCIDAD_MAXIMA, pasoVelocidad);
-    velocidad.y = acercar(velocidad.y, destino.z * VELOCIDAD_MAXIMA, pasoVelocidad);
+    if (!embistiendo) {
+      const tasa = hayMovimiento ? ACELERACION : FRENADA;
+      const pasoVelocidad = tasa * paso;
+      velocidad.x = acercar(velocidad.x, destino.x * VELOCIDAD_MAXIMA, pasoVelocidad);
+      velocidad.y = acercar(velocidad.y, destino.z * VELOCIDAD_MAXIMA, pasoVelocidad);
+    }
 
-    if (entrada.saltar && enSuelo) {
+    // Tiempo coyote y memoria de salto: margen antes y después de tocar el suelo.
+    if (enSuelo) {
+      tiempoCoyote = TIEMPO_COYOTE;
+    } else {
+      tiempoCoyote = Math.max(0, tiempoCoyote - paso);
+    }
+    if (entrada.saltar) {
+      memoriaSalto = MEMORIA_SALTO;
+    } else {
+      memoriaSalto = Math.max(0, memoriaSalto - paso);
+    }
+    const puedeSaltar = tiempoCoyote > 0 && !embistiendo;
+    if (memoriaSalto > 0 && puedeSaltar) {
       velocidadY = FUERZA_SALTO;
       enSuelo = false;
+      tiempoCoyote = 0;
+      memoriaSalto = 0;
     }
     if (!enSuelo) {
       velocidadY -= GRAVEDAD * paso;
@@ -90,12 +130,31 @@ export function crearControl(
       velocidadY = 0;
     }
 
+    // Muelle: si pisa uno en el suelo, sale lanzado hacia arriba.
+    if (enSuelo) {
+      for (const muelle of muelles) {
+        const dx = objeto.position.x - muelle.x;
+        const dz = objeto.position.z - muelle.z;
+        if (dx * dx + dz * dz <= MUELLE_RADIO * MUELLE_RADIO) {
+          velocidadY = MUELLE_FUERZA;
+          enSuelo = false;
+          tiempoCoyote = 0;
+          memoriaSalto = 0;
+          break;
+        }
+      }
+    }
+
     if (objeto.position.y < ALTURA_CAIDA) {
       cuerpo.reaparecer(puntoAparicion);
       objeto.position.copy(puntoAparicion);
       velocidad.set(0, 0);
       velocidadY = 0;
       enSuelo = true;
+      tiempoCoyote = 0;
+      memoriaSalto = 0;
+      tiempoEmbestida = 0;
+      recargaEmbestida = 0;
     }
 
     const rapidez = velocidad.length();
@@ -107,7 +166,10 @@ export function crearControl(
       objeto.rotation.y = angulo;
     }
 
-    if (!enSuelo) {
+    if (embistiendo) {
+      robot.cambiarAnimacion("Punch");
+      tiempoEmbestida = Math.max(0, tiempoEmbestida - paso);
+    } else if (!enSuelo) {
       robot.cambiarAnimacion("Jump");
     } else if (rapidez < UMBRAL_ANDAR) {
       robot.cambiarAnimacion("Idle");

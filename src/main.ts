@@ -36,7 +36,7 @@ async function iniciar(): Promise<void> {
 
   const cuerpoRobot = mundoFisico.crearCuerpoPersonaje(puntoAparicion);
   const entrada = crearEntrada(renderer.domElement);
-  const control = crearControl(robot, camara, cuerpoRobot, puntoAparicion);
+  const control = crearControl(robot, camara, cuerpoRobot, puntoAparicion, marcas.muelles);
   const controlCamara = crearCamara(camara, robot.objeto);
 
   iniciarBucle(
