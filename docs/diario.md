@@ -425,3 +425,24 @@ git push
 **Problemas y cómo los resolví:**
 - La fuerza del muelle que propuso el agente (11) hacía subir al robot 3,02 m, justo la altura de las terrazas: la subí a 12 (unos 3,6 m) para que hubiera margen.
 
+## El ascensor (1 ene 2027)
+
+**Qué hice:** con el Prompt 19, OpenCode hizo que la plataforma de la torre funcione como un ascensor: espera abajo, sube cuando me pongo encima, pasa por un hueco en la losa de arriba, para a ras del suelo y después baja sola. Así se puede llegar a lo alto de la torre, que mide 6 m y no se alcanza ni con un muelle (unos 3,6 m).
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src herramientas public
+git commit -m "Ascensor: espera a que subas, pasa por un hueco en la losa y para a ras del suelo (sesión 4)"
+git push
+```
+
+**Qué aprendí:** un cuerpo cinemático es uno que mueve el código, no la física. La plataforma estaba dentro del collider fijo del escenario, que no se mueve nunca, y hubo que sacarla y darle su propio cuerpo. El controlador del robot no se mueve solo con la plataforma: hay que sumarle el movimiento de la plataforma en cada paso, y primero se mueve la plataforma y después el robot. Cuando algo no funciona, es mejor pedirle al agente que busque la causa sin tocar nada, y revisar su explicación antes de dejarle cambiar el código. Y que una marca del escenario tiene que estar donde dice lo que significa: la de arriba estaba medio metro por encima del suelo, y la bajé a 6,0 m para que indicara dónde se para el ascensor.
+
+**Problemas y cómo los resolví:**
+- El ascensor subía y bajaba aunque no hubiera nadie: le pedí que esperara abajo hasta que alguien se subiera.
+- Al llegar arriba, la cabeza del robot chocaba con la losa de la torre y la plataforma me atravesaba: se me ocurrió que un ascensor creíble necesita un hueco por el que pasar. El agente comprobó que encima había una losa maciza, hizo el hueco en el guion de Blender y la plataforma ahora para a ras del suelo.
+- En el plan quería usar un Raycaster para buscar dónde parar: le pedí que pusiera la marca a la altura correcta, que es más sencillo.
+- No podía pegar texto en OpenCode: escribí la corrección a mano y la copié después en `prompts.md`.
+- Pendiente: si estoy debajo cuando baja, la plataforma todavía me atraviesa en vez de apartarme.
+

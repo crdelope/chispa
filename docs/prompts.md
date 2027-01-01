@@ -517,3 +517,43 @@ Texto redactado con ayuda de Claude
 **Resultado:** bien. Funcionan el tiempo coyote, la memoria de salto, los muelles (llego a las terrazas) y la embestida con su recarga.
 **Commit:** Motor del robot: salto con margen (coyote y memoria), muelles y embestida (sesión 4, paso 2).
 
+### Prompt 19 · El ascensor cinemático (sesión 4, pasos 1 y 2) (1 ene 2027)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/config.ts, @src/fisica/mundo.ts, @src/jugador/control.ts, @src/mundo/azotea.ts y @herramientas/blender/azotea.py.
+>Haz que la plataforma del ascensor suba y baje sola entre sus dos marcas ascensor (abajo y arriba de la torre), con una pausa arriba y otra abajo.
+>- Sácala del collider trimesh estático y dale su propio cuerpo cinemático (kinematicPositionBased) que la mueva.
+>- Para encontrarla no la busques por nombre: si en el guion de Blender no tiene una propiedad que la distinga, añádele movil = "ascensor" y vuelve a generar el GLB con blender --background --python herramientas/blender/azotea.py.
+>- Si el robot está encima, la plataforma lo lleva con ella: suma al robot el movimiento de la plataforma en ese paso.
+>- Si el robot está debajo cuando baja, la plataforma no cuenta como obstáculo para él y lo aparta hacia un lado, para que no lo hunda en el suelo.
+>Pon los números (velocidad del ascensor y duración de las pausas) en src/config.ts.
+>No hagas la captura con herramientas/captura.mjs: con npm run build basta, y lo compruebo yo en el navegador.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a hacer en cada fichero.
+
+**Cambio al pasar a build:**
+>Hazlo, con tres cambios:
+>1. Si el robot está debajo de la plataforma, no lo apartes siempre en X: apártalo hacia el lado más cercano, en la dirección horizontal (X y Z) que va del centro de la plataforma al robot.
+>2. En cada paso, mueve primero la plataforma y después el robot con el movimiento de la plataforma.
+>3. La actualización del ascensor no debe llamar a world.step: se sigue llamando una sola vez por paso, en mundo.paso(). Y el robot se mueve con su controlador, como ahora, no con setTranslation.
+
+**Corrección tras probarlo (en plan):**
+>Al probarlo hay tres problemas:
+>1. El ascensor sube y baja solo aunque no haya nadie. Quiero que espere abajo hasta que alguien esté encima; entonces sube, hace la pausa arriba y vuelve a bajar solo.
+>2. Si estoy debajo cuando baja, no me aparta: me atraviesa como si fuera transparente.
+>3. Si voy encima, al llegar arriba la cabeza del robot choca con el techo, la plataforma sigue subiendo, me atraviesa y me caigo.
+>Revisa en herramientas/blender/azotea.py qué hay encima de la marca ascensor de arriba y a qué altura, y compáralo con la altura del robot (CAPSULA_ALTURA). La parada de arriba tiene que dejar la plataforma a la altura del suelo de lo alto de la torre, con sitio para salir. Y si algo impide subir al robot que va encima, la plataforma debe pararse, no atravesarlo.
+>Si encima de la parada de arriba hay una pieza, haz en ella un hueco en herramientas/blender/azotea.py del tamaño de la plataforma más un pequeño margen, para que la plataforma y el robot pasen por él, y que la plataforma se pare a ras de ese suelo. Si no hay nada encima, dime qué pieza es la que choca con la cabeza del robot.
+>No cambies nada todavía: dime la causa de cada problema y qué vas a cambiar.
+
+**Cambio al pasar a build (segunda vez):**
+>Hazlo, con dos cambios: no uses el Raycaster; en azotea.py pon la marca Pto_Ascensor_Cima a y = 6,0 (ras del suelo de arriba) y que la plataforma pare en la marca. Y en corregirAscenso usa una tolerancia de 0,01 m en vez de 0,001.
+
+**Qué hizo:** en `herramientas/blender/azotea.py` marcó la plataforma con `movil = "ascensor"`, cambió la losa `Torre_Cubierta` por 4 piezas que dejan un hueco de 2,2 × 2,2 m y puso la marca `Pto_Ascensor_Cima` a 6,0 m; después volvió a generar `azotea.glb`. En `src/mundo/azotea.ts` encuentra la plataforma por `userData.movil`, no por su nombre. En `src/fisica/mundo.ts` sacó la plataforma del collider fijo y le dio su propio cuerpo cinemático, que funciona por estados: espera abajo, sube cuando hay alguien encima, hace una pausa arriba y baja sola. En `src/jugador/control.ts` el robot que va encima se mueve con la plataforma; si algo le impide subir, la plataforma se para (`corregirAscenso`); y si está debajo, intenta apartarlo hacia el lado más cercano sin que la plataforma cuente como obstáculo. En `src/main.ts`, en cada paso, primero se actualiza el ascensor y después el robot, con un solo `world.step`. En `src/config.ts` añadió ASCENSOR_VELOCIDAD 1,5 m/s, ASCENSOR_PAUSA 1 s y ASCENSOR_EMPUJE_VELOCIDAD 6 m/s.
+**Lo que revisé en el plan y en el diff:** en el primer plan, que no apartara al robot siempre en X, porque podía meterlo en la pared o tirarlo de la azotea; el orden dentro del paso; y que no llamara dos veces a `world.step`. Al probarlo encontré tres fallos (se movía sin nadie, me atravesaba por debajo y me chocaba la cabeza con la losa) y le pedí que buscara la causa sin tocar nada. En el segundo plan quité el Raycaster, porque era más sencillo poner la marca a la altura correcta, y subí la tolerancia a 1 cm para que el ascensor no fuera a tirones. Acepté los permisos con «Allow once».
+**Resultado:** bien. El ascensor espera abajo, me sube por el hueco, para a ras del suelo de lo alto de la torre, puedo salir andando y después baja solo. Pendiente: si estoy debajo cuando baja, la plataforma todavía me atraviesa en vez de apartarme.
+**Commit:** Ascensor: espera a que subas, pasa por un hueco en la losa y para a ras del suelo (sesión 4).
