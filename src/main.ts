@@ -35,14 +35,24 @@ async function iniciar(): Promise<void> {
   robot.cambiarAnimacion("Idle");
 
   const cuerpoRobot = mundoFisico.crearCuerpoPersonaje(puntoAparicion);
+  // Ascensor cinemático: espera abajo y arriba para con la superficie en la marca de arriba.
+  let ascensor: ReturnType<typeof mundoFisico.crearAscensor> | null = null;
+  if (marcas.plataformaAscensor && marcas.ascensor.length >= 2) {
+    const yArriba = marcas.ascensor[marcas.ascensor.length - 1].y;
+    ascensor = mundoFisico.crearAscensor(marcas.plataformaAscensor, yArriba);
+  }
+
   const entrada = crearEntrada(renderer.domElement);
-  const control = crearControl(robot, camara, cuerpoRobot, puntoAparicion, marcas.muelles);
+  const control = crearControl(robot, camara, cuerpoRobot, puntoAparicion, marcas.muelles, ascensor);
   const controlCamara = crearCamara(camara, robot.objeto);
 
   iniciarBucle(
     (paso) => {
       const datosEntrada = entrada.leer(paso);
       controlCamara.actualizar(datosEntrada, paso);
+      // Primero la plataforma y después el robot (que usa el movimiento de la plataforma).
+      const encima = ascensor ? ascensor.estaEncima(robot.objeto.position) : false;
+      ascensor?.actualizar(paso, encima);
       control.actualizar(datosEntrada, paso);
       // Un solo paso de física por tick (aquí se moverán todos los robots).
       mundoFisico.paso();

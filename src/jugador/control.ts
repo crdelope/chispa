@@ -3,6 +3,9 @@ import type { Entrada } from "../nucleo/entrada";
 import {
   ACELERACION,
   ALTURA_CAIDA,
+  ASCENSOR_EMPUJE_VELOCIDAD,
+  CAPSULA_ALTURA,
+  CAPSULA_RADIO,
   DESCENSO_SUELO,
   EMBESTIDA_DURACION,
   EMBESTIDA_RECARGA,
@@ -20,7 +23,7 @@ import {
   VELOCIDAD_MAXIMA,
 } from "../config";
 import type { Personaje } from "./personaje";
-import type { CuerpoPersonaje } from "../fisica/mundo";
+import type { AscensorFisico, CuerpoPersonaje } from "../fisica/mundo";
 
 export interface ControlRobot {
   actualizar: (entrada: Entrada, paso: number) => void;
@@ -46,6 +49,7 @@ export function crearControl(
   cuerpo: CuerpoPersonaje,
   puntoAparicion: THREE.Vector3,
   muelles: THREE.Vector3[],
+  ascensor: AscensorFisico | null = null,
 ): ControlRobot {
   const velocidad = new THREE.Vector2();
   const adelante = new THREE.Vector3();
@@ -97,6 +101,51 @@ export function crearControl(
       velocidad.y = acercar(velocidad.y, destino.z * VELOCIDAD_MAXIMA, pasoVelocidad);
     }
 
+    // Ascensor: la plataforma ya se movió este paso; si el robot va encima, la acompaña.
+    const yPiesAnteriores = robot.objeto.position.y;
+    let llevaAscensor = false;
+    let ignorarAscensor = false;
+    let empujeX = 0;
+    let empujeZ = 0;
+    if (ascensor) {
+      const dxCentro = robot.objeto.position.x - ascensor.centroX;
+      const dzCentro = robot.objeto.position.z - ascensor.centroZ;
+      const dentroX = Math.abs(dxCentro) <= ascensor.mitadX;
+      const dentroZ = Math.abs(dzCentro) <= ascensor.mitadZ;
+      const ySuperiorPrevio = ascensor.ySuperior - ascensor.deltaY;
+      const alturaSuperficie = yPiesAnteriores >= ySuperiorPrevio - 0.05
+        && yPiesAnteriores <= ySuperiorPrevio + 0.25;
+      llevaAscensor = enSuelo && dentroX && dentroZ && alturaSuperficie;
+
+      // Si está debajo (o la plataforma baja sobre él), se aparta hacia el lado más cercano
+      // en la dirección centro -> robot y la plataforma no cuenta como obstáculo.
+      const cabeza = yPiesAnteriores + CAPSULA_ALTURA;
+      const porDebajo = dentroX && dentroZ && yPiesAnteriores < ascensor.ySuperior - 0.05;
+      const peligro = (ascensor.bajando || ascensor.yInferior < cabeza)
+        && ascensor.yInferior < cabeza + 0.4;
+      if (porDebajo && peligro && !llevaAscensor) {
+        ignorarAscensor = true;
+        let hx = dxCentro;
+        let hz = dzCentro;
+        const distH = Math.hypot(hx, hz);
+        if (distH < 0.0001) {
+          hx = 1;
+          hz = 0;
+        } else {
+          hx /= distH;
+          hz /= distH;
+        }
+        // Distancia restante para sacar toda la cápsula de la huella en esa dirección.
+        const margen = CAPSULA_RADIO + 0.1;
+        const tx = Math.abs(hx) > 0.0001 ? (ascensor.mitadX + margen) / Math.abs(hx) : Infinity;
+        const tz = Math.abs(hz) > 0.0001 ? (ascensor.mitadZ + margen) / Math.abs(hz) : Infinity;
+        const restante = Math.max(0, Math.min(tx, tz) - distH);
+        const pasoEmpuje = Math.min(restante, ASCENSOR_EMPUJE_VELOCIDAD * paso);
+        empujeX = hx * pasoEmpuje;
+        empujeZ = hz * pasoEmpuje;
+      }
+    }
+
     // Tiempo coyote y memoria de salto: margen antes y después de tocar el suelo.
     if (enSuelo) {
       tiempoCoyote = TIEMPO_COYOTE;
@@ -114,14 +163,32 @@ export function crearControl(
       enSuelo = false;
       tiempoCoyote = 0;
       memoriaSalto = 0;
+      llevaAscensor = false;
     }
     if (!enSuelo) {
       velocidadY -= GRAVEDAD * paso;
     }
 
     // En el suelo se pide un descenso pequeño para que el autostep y el snap funcionen.
-    const desplazamientoY = enSuelo ? -DESCENSO_SUELO : velocidadY * paso;
-    const resultado = cuerpo.mover(velocidad.x * paso, desplazamientoY, velocidad.y * paso);
+    let desplazamientoY = enSuelo ? -DESCENSO_SUELO : velocidadY * paso;
+    if (llevaAscensor) {
+      // Acompaña exactamente el movimiento vertical de la plataforma.
+      desplazamientoY = ascensor?.deltaY ?? 0;
+    }
+    const resultado = cuerpo.mover(
+      velocidad.x * paso + empujeX,
+      desplazamientoY,
+      velocidad.y * paso + empujeZ,
+      ignorarAscensor,
+    );
+
+    // Si algo impide subir al robot que va encima, la plataforma se para a su altura real.
+    if (llevaAscensor && ascensor && ascensor.deltaY > 0) {
+      const subidaReal = resultado.y - yPiesAnteriores;
+      if (ascensor.deltaY - subidaReal > 0.01) {
+        ascensor.corregirAscenso(subidaReal);
+      }
+    }
 
     const objeto = robot.objeto;
     objeto.position.set(resultado.x, resultado.y, resultado.z);

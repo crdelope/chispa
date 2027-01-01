@@ -28,6 +28,11 @@ export const EMBESTIDA_VELOCIDAD = 14;
 export const EMBESTIDA_DURACION = 0.18;
 export const EMBESTIDA_RECARGA = 0.8;
 
+// Ascensor.
+export const ASCENSOR_VELOCIDAD = 1.5;
+export const ASCENSOR_PAUSA = 1.0;
+export const ASCENSOR_EMPUJE_VELOCIDAD = 6;
+
 // Cámara en tercera persona.
 export const CAMARA_DISTANCIA = 6;
 export const CAMARA_ALTURA = 1.5;

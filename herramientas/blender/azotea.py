@@ -31,6 +31,7 @@ TORRE_CENTRO_Y = 9.0
 GROSOR_TORRE = 0.4
 ASCENSOR_ANCHO = 2.0
 ASCENSOR_ALTO = 0.25
+MARGEN_HUECO_ASCENSOR = 0.2
 
 # Isla con puente
 RADIO_ISLA = 3.0
@@ -261,17 +262,27 @@ def construir_escenario():
             ALTO_TORRE - GROSOR_TORRE,
             materiales["torre"],
         )
-    crear_caja(
-        "Torre_Cubierta",
-        0.0,
-        TORRE_CENTRO_Y,
-        TORRE_ANCHO,
-        TORRE_ANCHO,
-        ALTO_TORRE - GROSOR_TORRE,
-        ALTO_TORRE,
-        materiales["torre"],
-    )
-    crear_caja(
+    # Cubierta de la torre con un hueco para que pasen la plataforma y el robot.
+    hueco_ascensor = ASCENSOR_ANCHO + MARGEN_HUECO_ASCENSOR
+    borde_cubierta = (TORRE_ANCHO - hueco_ascensor) / 2.0
+    centro_borde = hueco_ascensor / 2.0 + borde_cubierta / 2.0
+    for nombre, cx, cy, ancho, largo in (
+        ("Torre_Cubierta_Oeste", -centro_borde, TORRE_CENTRO_Y, borde_cubierta, TORRE_ANCHO),
+        ("Torre_Cubierta_Este", centro_borde, TORRE_CENTRO_Y, borde_cubierta, TORRE_ANCHO),
+        ("Torre_Cubierta_Sur", 0.0, TORRE_CENTRO_Y - centro_borde, hueco_ascensor, borde_cubierta),
+        ("Torre_Cubierta_Norte", 0.0, TORRE_CENTRO_Y + centro_borde, hueco_ascensor, borde_cubierta),
+    ):
+        crear_caja(
+            nombre,
+            cx,
+            cy,
+            ancho,
+            largo,
+            ALTO_TORRE - GROSOR_TORRE,
+            ALTO_TORRE,
+            materiales["torre"],
+        )
+    plataforma = crear_caja(
         "Ascensor_Plataforma",
         0.0,
         TORRE_CENTRO_Y,
@@ -281,6 +292,7 @@ def construir_escenario():
         GROSOR_TORRE + ASCENSOR_ALTO,
         materiales["ascensor"],
     )
+    plataforma["movil"] = "ascensor"
 
     crear_prisma(
         "Isla",
@@ -392,7 +404,8 @@ def construir_escenario():
         crear_punto(f"Pto_Turbo_{i}", "turbo", x, y, z)
 
     crear_punto("Pto_Ascensor_Base", "ascensor", 0.0, TORRE_CENTRO_Y, GROSOR_TORRE + ASCENSOR_ALTO + 0.5)
-    crear_punto("Pto_Ascensor_Cima", "ascensor", 0.0, TORRE_CENTRO_Y, ALTO_TORRE + 0.5)
+    # Marca de arriba a ras del suelo de la cubierta (y = 6,0 m en el GLB).
+    crear_punto("Pto_Ascensor_Cima", "ascensor", 0.0, TORRE_CENTRO_Y, ALTO_TORRE)
 
 
 bpy.ops.object.select_all(action="SELECT")
