@@ -491,3 +491,29 @@ Texto redactado con ayuda de Claude
 **Resultado:** bien. Activé en GitHub Settings → Pages → Source: GitHub Actions antes del push, y la primera publicación salió en verde en 56 s. El juego está en https://crdelope.github.io/chispa/. El agente también me dijo que activara «Read and write permissions» en Settings → Actions, pero no lo hice: la receta ya pide sus propios permisos y no hace falta dar más.
 **Commit:** Publica el juego en GitHub Pages con GitHub Actions.
 
+### Prompt 18 · El motor del robot: salto con margen, muelles y embestida (sesión 4, paso 2) (1 ene 2027)
+
+Texto redactado con ayuda de Claude
+
+**Agente:** plan (para ver el plan) y luego build
+**Modelo:** Big Pickle
+**Prompt:**
+>Lee @AGENTS.md, @src/config.ts, @src/jugador/control.ts, @src/fisica/mundo.ts y @src/mundo/azotea.ts.
+>Añade al motor del robot en src/jugador/control.ts:
+>- Salto con margen: tiempo coyote (puede saltar un instante después de dejar el suelo) y memoria de salto (si pulsa saltar un instante antes de tocar el suelo, salta al aterrizar).
+>- Muelles: usa las marcas muelle que devuelve la azotea; si el robot pisa uno, sale lanzado hacia arriba con fuerza suficiente para llegar a una terraza (unos 3 m).
+>- Embestida: con la pulsación embestir, un acelerón corto hacia donde mira el robot, con tiempo de recarga para que no se pueda repetir seguido. Durante la embestida, la animación Punch.
+>Pon todos los números nuevos (tiempo coyote, memoria de salto, fuerza y radio de los muelles, velocidad, duración y recarga de la embestida) en src/config.ts.
+>El ascensor todavía no: lo haremos en el siguiente prompt.
+>No hagas la captura con herramientas/captura.mjs: con npm run build basta, y lo compruebo yo en el navegador.
+>Comentarios del código en español.
+>No cambies nada todavía: explícame en pocas líneas qué vas a hacer y qué valores vas a poner en config.ts.
+
+**Cambio al pasar a build:**
+>Hazlo, con un cambio: MUELLE_FUERZA = 12 en lugar de 11, porque con 11 el robot sube 3,02 m y las terrazas están a 3 m; con 12 sube unos 3,6 m y hay margen.
+
+**Qué hizo:** en `src/jugador/control.ts` añadió temporizadores para el tiempo coyote, la memoria de salto y la duración y recarga de la embestida. El robot salta si está en el suelo o dentro del tiempo coyote, y la memoria de salto se usa al aterrizar. Si pisa un muelle (a menos de MUELLE_RADIO de su centro), sale lanzado hacia arriba. La embestida impulsa al robot hacia donde mira durante un instante, bloquea el control normal y pone la animación Punch. En `src/main.ts` pasa las marcas de los muelles al control. Los números van en `src/config.ts`: TIEMPO_COYOTE 0,12 s, MEMORIA_SALTO 0,12 s, MUELLE_FUERZA 12, MUELLE_RADIO 0,7 m, EMBESTIDA_VELOCIDAD 14 m/s, EMBESTIDA_DURACION 0,18 s y EMBESTIDA_RECARGA 0,8 s.
+**Lo que revisé en el diff:** los números de config.ts. Hice la cuenta de la altura del muelle (velocidad × velocidad ÷ (2 × gravedad)): con 11 llegaba justo a 3,02 m, y lo subí a 12 para tener margen. Acepté con «Allow once».
+**Resultado:** bien. Funcionan el tiempo coyote, la memoria de salto, los muelles (llego a las terrazas) y la embestida con su recarga.
+**Commit:** Motor del robot: salto con margen (coyote y memoria), muelles y embestida (sesión 4, paso 2).
+

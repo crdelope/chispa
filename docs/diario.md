@@ -408,5 +408,20 @@ git push
 
 **Prueba de rendimiento en otro ordenador:** con la dirección de GitHub Pages probé el juego en el ordenador del trabajo, que es más potente. Va a 60 fps y a veces baja a unos 45 fps, y casi no se nota. En mi portátil bajaba hasta 11 fps. Eso confirma que el problema del paso 1 era sobre todo la potencia de mi portátil, no un fallo del código. Las bajadas pequeñas son normales (la gráfica prepara cada cosa la primera vez que sale en pantalla, y el navegador limpia la memoria de vez en cuando), y el juego se aligerará en la sesión 7, juntando mallas.
 
+## Paso 2 · El motor del robot (1 ene 2027)
 
+**Qué hice:** con el Prompt 18, OpenCode añadió al control del robot el salto con margen (tiempo coyote y memoria de salto), los muelles y la embestida, con todos sus números en `config.ts`. Lo probé y todo funciona.
+
+**Órdenes:**
+```powershell
+npm run dev
+git add src
+git commit -m "Motor del robot: salto con margen (coyote y memoria), muelles y embestida (sesión 4, paso 2)"
+git push
+```
+
+**Qué aprendí:** los juegos de plataformas hacen trampas a favor del jugador: el tiempo coyote deja saltar un instante después de salirse del borde, y la memoria de salto se acuerda de una pulsación hecha un poco antes de aterrizar. Así el juego parece justo aunque no pulses en el momento exacto. La altura de un salto se calcula con velocidad × velocidad ÷ (2 × gravedad): con eso comprobé que el muelle llega a las terrazas. La embestida es un acelerón corto con un tiempo de recarga, para que no se pueda repetir sin parar.
+
+**Problemas y cómo los resolví:**
+- La fuerza del muelle que propuso el agente (11) hacía subir al robot 3,02 m, justo la altura de las terrazas: la subí a 12 (unos 3,6 m) para que hubiera margen.
 
